@@ -42,3 +42,14 @@ b=bridge();b.store.setItem('maxgym-source-v1',JSON.stringify({campaign:'maxgym_p
 b.send({event:'maxgymBridgeHello'});const ready=b.sent.at(-1).data;
 assert.equal(ready.context.campaign,'maxgym_pro_sparing_03');assert.equal(ready.client,'12345.67890');
 console.log('PASS: category consent, blocked storage, origins, paid-only filtering, duplicate/reload protection, source handover and no private URLs or PII. No network.');
+
+
+// Third-party storage can be partitioned. A recent explicit host choice may be handed over;
+// never infer marketing consent from paid status, an URL or the SB general cookie.
+const handed={...paid,consent:{version:1,time:Date.now(),issued:Date.now(),analytics:true,marketing:true}};
+b=bridge({saved:false,storageBlocked:true});b.send(handed);assert.equal(b.purchases().length,1);
+b=bridge({a:true,m:false});b.send(handed);assert.equal(b.purchases().length,0,'An explicit local denial wins');
+b=bridge({saved:false});b.send({...handed,consent:{...handed.consent,issued:Date.now()-31*60000}});
+assert.equal(b.purchases().length,0,'Expired handover rejected');
+b=bridge({saved:false});b.send(handed,'https://foreign.example');assert.equal(b.purchases().length,0);
+console.log('PASS: partitioned storage with explicit consent, local denial, expired handover, foreign origin.');

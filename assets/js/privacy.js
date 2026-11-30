@@ -71,12 +71,14 @@
       mg_medium: sourceContext.medium || 'unknown' };
   };
   const sendContext = () => {
-    if (!consent.analytics) return;
+    if (!consent.analytics && !consent.marketing) return;
     const frame = document.querySelector('#maxgym-booking iframe');
     if (frame) frame.contentWindow.postMessage({ event: 'maxgymMeasurementContext',
-      analytics: true, context: sourceContext, client: gaClient, session: gaSession,
-      issued: Date.now() }, 'https://maxgymbratislava.simplybook.it');
-    if (sourceContext) document.querySelectorAll('a[href]').forEach(link => {
+      analytics: consent.analytics, context: consent.analytics ? sourceContext : null,
+      client: consent.analytics ? gaClient : undefined, session: consent.analytics ? gaSession : undefined,
+      consent: {version: 1, analytics: consent.analytics, marketing: consent.marketing,
+        time: consent.time, issued: Date.now()}, issued: Date.now() }, 'https://maxgymbratislava.simplybook.it');
+    if (consent.analytics && sourceContext) document.querySelectorAll('a[href]').forEach(link => {
       try {
         const url = new URL(link.href);
         if (url.origin !== 'https://maxgymbratislava.simplybook.it') return;
@@ -153,7 +155,19 @@
         event.origin !== 'https://maxgymbratislava.simplybook.it' || !event.data) return;
 
     const message = event.data;
-    if (message.event === 'maxgymMeasurementReady') { sendContext(); return; }
+    if (message.event === 'maxgymMeasurementReady') {
+      sendContext();
+      // A clearly labelled non-purchase smoke check; never a synthetic paid conversion.
+      if (message.relayVersion === 8 && new URL(location.href).searchParams.get('mg_measurement_check') === '1' &&
+          !countedPayments.has('diagnostic-v8')) {
+        countedPayments.add('diagnostic-v8');
+        if (consent.analytics && gaStarted) window.gtag('event', 'maxgym_measurement_check',
+          {measurement_version: 8, test_kind: 'non_purchase', ...attribution()});
+        if (consent.marketing && metaStarted) window.fbq('trackCustom', 'MAXGYMMeasurementCheck',
+          {measurement_version: 8, test_kind: 'non_purchase'});
+      }
+      return;
+    }
     let reference, processor;
     if (message.event === 'bookingDone') {
       reference = message.id;
@@ -278,3 +292,4 @@
   if (!stored) clearMeasurementCookies();
   apply();
 })();
+
