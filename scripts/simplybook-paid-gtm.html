@@ -1,8 +1,8 @@
 <script>
 (function () {
   'use strict';
-  if (location.origin !== 'https://maxgymbratislava.simplybook.it' || window.maxgymPaidRelayV7) return;
-  window.maxgymPaidRelayV7 = true;
+  if (location.origin !== 'https://maxgymbratislava.simplybook.it' || window.maxgymPaidRelayV8) return;
+  window.maxgymPaidRelayV8 = true;
   var HOST = 'https://maxgym.sk';
   var GA = 'G-CLP2PW76E6';
   var contextKey = 'maxgym-source-context-v2';
@@ -10,12 +10,23 @@
   var measured = {};
   var standaloneStarted = false;
   var bridge = null;
+  var bridgeReady = false;
+  var startupTimer = null;
+  var pendingStandalonePayment = null;
+  function choice(value) {
+    if (!value || value.version !== 1 || typeof value.analytics !== 'boolean' ||
+        typeof value.marketing !== 'boolean' || !Number.isFinite(value.time) ||
+        !Number.isFinite(value.issued) || Date.now() < value.time || Date.now() < value.issued ||
+        Date.now() - value.time >= 180 * 86400000 || Date.now() - value.issued >= 30 * 60000) return null;
+    return {version: 1, analytics: value.analytics, marketing: value.marketing,
+      time: value.time, issued: value.issued};
+  }
   function startBridge() {
     if (bridge || window.parent !== window || !accepted()) return;
     try {
       bridge = document.createElement('iframe'); bridge.hidden = true;
       bridge.title = 'MAXGYM optional measurement'; bridge.referrerPolicy = 'no-referrer';
-      bridge.src = HOST + '/meranie-potvrdenia/';
+      bridge.src = HOST + '/meranie-potvrdenia/?v=20261130-v8';
       document.body.appendChild(bridge);
     } catch (_) { bridge = null; }
   }
@@ -33,7 +44,7 @@
       bridge.contentWindow.postMessage({event: 'maxgymStandalonePaid', status: 'paid',
         reference: payment.reference, processor: payment.processor,
         invoiceNumber: payment.invoiceNumber || 'SB-' + payment.reference,
-        amount: payment.amount, currency: payment.currency}, HOST);
+        amount: payment.amount, currency: payment.currency, consent: choice(readStored().hostConsent)}, HOST);
       if (++attempts < 20 && !done) retry = setTimeout(send, 250);
       else window.removeEventListener('message', receive);
     };
@@ -90,6 +101,14 @@
     var stored = readStored();
     if (landingContext) { stored.context = landingContext; remember(stored); }
     if (standaloneStarted) return;
+    // Let the first-party bridge return the original client and campaign before the
+    // first GA config/purchase. A late reply must not race an untagged Stripe return.
+    if (!bridgeReady && !context(stored.context) && bridge) {
+      if (!startupTimer) startupTimer = setTimeout(function () {
+        bridgeReady = true; startupTimer = null; startStandalone();
+      }, 1500);
+      return;
+    }
     standaloneStarted = true;
     var ctx = context(stored.context);
     var referrer = '';
@@ -97,6 +116,9 @@
     var config = {send_page_view: !/\/invoice(?:\/|$)/.test(new URL(location.href).pathname),
       page_location: cleanPage(ctx), page_referrer: referrer, linker: {accept_incoming: true},
       allow_google_signals: false, allow_ad_personalization_signals: false};
+    if (/^https:\/\/(?:[a-z0-9-]+\.)*stripe\.com\/$/i.test(referrer)) {
+      config.ignore_referrer = true; config.page_referrer = '';
+    }
     // Keep the client and session handed over by the consented host, when available.
     if (/^\d+\.\d+$/.test(stored.client || '')) config.client_id = stored.client;
     if (Number.isFinite(stored.issued) && Date.now() - stored.issued >= 0 &&
@@ -120,6 +142,9 @@
       var script = document.createElement('script'); script.id = 'maxgym-standalone-ga'; script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(script);
     }
+    if (pendingStandalonePayment) {
+      var pending = pendingStandalonePayment; pendingStandalonePayment = null; deliver(pending);
+    }
   }
   // Capture a tagged landing before the invoice/Stripe return removes its query.
   // Do not store a source or load Analytics until SimplyBook's own optional-cookie consent.
@@ -129,24 +154,32 @@
   }, true);
   window.addEventListener('message', function (event) {
     if (!bridge || event.source !== bridge.contentWindow || event.origin !== HOST || !event.data ||
-        event.data.event !== 'maxgymBridgeReady' || event.data.analytics !== true || !accepted()) return;
-    var record = readStored(), fromHost = context(event.data.context), current = context(record.context);
+        event.data.event !== 'maxgymBridgeReady' || !accepted()) return;
+    bridgeReady = true;
+    if (startupTimer) { clearTimeout(startupTimer); startupTimer = null; }
+    var record = readStored(), fromHost = event.data.analytics === true ? context(event.data.context) : null, current = context(record.context);
+    var hostChoice = choice(event.data.consent);
+    if (hostChoice) record.hostConsent = hostChoice;
     if (fromHost && (!current || fromHost.time > current.time)) record.context = fromHost;
-    if (/^\d+\.\d+$/.test(event.data.client || '')) record.client = event.data.client;
+    if (event.data.analytics === true && /^\d+\.\d+$/.test(event.data.client || '')) record.client = event.data.client;
     remember(record);
     if (standaloneStarted && window.gtag && record.client) window.gtag('config', GA,
       {client_id: record.client, send_page_view: false, page_location: cleanPage(context(record.context))});
+    startStandalone();
   });
   window.addEventListener('message', function (event) {
     if (event.origin !== HOST || event.source !== window.parent || !event.data ||
-        event.data.event !== 'maxgymMeasurementContext' || event.data.analytics !== true) return;
+        event.data.event !== 'maxgymMeasurementContext' ||
+        (event.data.analytics !== true && !choice(event.data.consent))) return;
     var message = event.data;
-    var value = { context: context(message.context) || landingContext, issued: Date.now() };
-    if (typeof message.client === 'string' && /^\d+\.\d+$/.test(message.client)) value.client = message.client;
-    if (/^\d{1,16}$/.test(String(message.session))) value.session = String(message.session);
+    var value = { context: message.analytics === true ? context(message.context) || landingContext : null, issued: Date.now() };
+    var hostChoice = choice(message.consent);
+    if (hostChoice) value.hostConsent = hostChoice;
+    if (message.analytics === true && typeof message.client === 'string' && /^\d+\.\d+$/.test(message.client)) value.client = message.client;
+    if (message.analytics === true && /^\d{1,16}$/.test(String(message.session))) value.session = String(message.session);
     remember(value);
   });
-  if (window.parent !== window) window.parent.postMessage({ event: 'maxgymMeasurementReady' }, HOST);
+  if (window.parent !== window) window.parent.postMessage({ event: 'maxgymMeasurementReady', relayVersion: 8 }, HOST);
 
   function deliver(payment) {
     if (window.parent !== window) {
@@ -165,8 +198,12 @@
       window.addEventListener('message', receive); send(); return;
     }
     // Standalone pages require their own explicit optional-cookie choice.
+    if (!standaloneStarted) {
+      pendingStandalonePayment = payment;
+      if (accepted()) startStandalone();
+      return;
+    }
     if (!accepted()) return;
-    startStandalone();
     bridgePayment(payment);
     var stored = readStored();
     var ctx = stored && context(stored.context);
@@ -207,16 +244,22 @@
         invoiceNumber: identifier(invoice.get('number')), amount: amount, currency: currency });
     } catch (_) { /* Measurement cannot interrupt booking, payment or access. */ }
   }
-  try {
-    // Read the paid model through the application's existing event subscription.
-    // Do not replace vendor methods, change any model or make booking API requests.
-    if (typeof require === 'function') require(['lib/plugin/PluginBroker'], function (Broker) {
+  var subscriptionStarted = false, subscriptionAttempts = 0;
+  function subscribe() {
+    if (subscriptionStarted || ++subscriptionAttempts > 240) return;
+    // GTM Initialization may run before RequireJS. Retry without changing vendor code.
+    if (typeof require !== 'function') { setTimeout(subscribe, 250); return; }
+    subscriptionStarted = true;
+    try { require(['lib/plugin/PluginBroker'], function (Broker) {
       try {
         Broker.getInstance().on('perform:event', observe);
-        document.documentElement.setAttribute('data-maxgym-paid-relay', '7');
-      } catch (_) {}
-    });
-  } catch (_) {}
+        document.documentElement.setAttribute('data-maxgym-paid-relay', '8');
+      } catch (_) { subscriptionStarted = false; setTimeout(subscribe, 250); }
+    }, function () { subscriptionStarted = false; setTimeout(subscribe, 250); }); }
+    catch (_) { subscriptionStarted = false; setTimeout(subscribe, 250); }
+  }
+  subscribe();
 })();
 </script>
+
 
