@@ -7,16 +7,25 @@
   const counted = new Set();
   if (location.origin !== 'https://maxgym.sk' || window.parent === window) return;
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
-  const consent = () => {
+  let delegated = null;
+  const savedChoice = () => {
     const c = read('maxgym-consent-v1');
     return c && c.version === 1 && Number.isFinite(c.time) && Date.now() >= c.time &&
       Date.now() - c.time < AGE && typeof c.analytics === 'boolean' && typeof c.marketing === 'boolean'
-      ? c : {analytics: false, marketing: false};
+      ? c : null;
   };
+  const validDelegation = c => c && c.version === 1 && typeof c.analytics === 'boolean' &&
+    typeof c.marketing === 'boolean' && Number.isFinite(c.time) && Number.isFinite(c.issued) &&
+    Date.now() >= c.time && Date.now() >= c.issued && Date.now() - c.time < AGE &&
+    Date.now() - c.issued < 30 * 60000;
+  const consent = () => savedChoice() || (validDelegation(delegated) ? delegated : null) ||
+    {analytics: false, marketing: false};
   const tag = s => typeof s === 'string' && /^[a-z0-9 _.,|:/-]{1,150}$/i.test(s) ? s : '';
   const ready = () => {
     const c = consent();
     const result = {event: 'maxgymBridgeReady', analytics: c.analytics, marketing: c.marketing};
+    const saved = savedChoice();
+    if (saved) result.consent = {...saved, issued: Date.now()};
     if (c.analytics) {
       const source = read('maxgym-source-v1');
       if (source && source.basis === 'tagged_click' && tag(source.campaign) && Number.isFinite(source.time) &&
@@ -40,6 +49,11 @@
         /^(delay|pay_later|paylater|cash|manual|free|onsite|offline)$/i.test(p.processor) ||
         typeof p.amount !== 'number' || !Number.isFinite(p.amount) || p.amount <= 0 || p.amount > 100000 ||
         typeof p.currency !== 'string' || !/^[A-Z]{3}$/.test(p.currency)) return;
+    // A category-specific choice handed over by the actual MAXGYM parent window.
+    // No consent is accepted from a URL, referrer, booking status or general SB cookie.
+    const c = p.consent;
+    delegated = validDelegation(c) ? {version: 1, analytics: c.analytics,
+      marketing: c.marketing, time: c.time, issued: c.issued} : null;
     const ack = () => window.parent.postMessage({event: 'maxgymBridgeAcknowledged', reference: p.reference}, SB);
     // The host's explicit advertising choice is authoritative; no consent is inferred from a URL.
     if (!consent().marketing) { ack(); return; }
@@ -67,3 +81,4 @@
   });
   ready();
 })();
+
