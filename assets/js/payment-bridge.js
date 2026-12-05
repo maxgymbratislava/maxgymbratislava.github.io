@@ -57,6 +57,19 @@
     const ack = () => window.parent.postMessage({event: 'maxgymBridgeAcknowledged', reference: p.reference}, SB);
     // The host's explicit advertising choice is authoritative; no consent is inferred from a URL.
     if (!consent().marketing) { ack(); return; }
+    // The bridge is third-party to SimplyBook and can have partitioned storage.
+    // Reuse identifiers from the consented MAXGYM visit instead of inventing a
+    // new browser identity. Never accept these from an URL or another origin.
+    const meta = p.meta;
+    if (meta && typeof meta === 'object') {
+      for (const name of ['fbc', 'fbp']) {
+        const value = meta[name];
+        const valid = name === 'fbc' ? /^fb\.\d+\.\d{10,16}\.[a-z0-9_-]{1,500}$/i : /^fb\.\d+\.\d{10,16}\.\d{1,40}$/;
+        if (typeof value === 'string' && valid.test(value)) {
+          document.cookie = '_' + name + '=' + value + '; Path=/; Max-Age=7776000; SameSite=None; Secure';
+        }
+      }
+    }
     const key = 'maxgym-paid-v2-meta-purchase-' + p.reference;
     try { if (localStorage.getItem(key)) { ack(); return; } } catch (_) {}
     if (counted.has(key)) { ack(); return; }

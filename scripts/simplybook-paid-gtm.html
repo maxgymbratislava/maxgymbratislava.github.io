@@ -1,11 +1,14 @@
 <script>
 (function () {
   'use strict';
-  if (location.origin !== 'https://maxgymbratislava.simplybook.it' || window.maxgymPaidRelayV8) return;
-  window.maxgymPaidRelayV8 = true;
+  if (location.origin !== 'https://maxgymbratislava.simplybook.it' || window.maxgymPaidRelayV9) return;
+  window.maxgymPaidRelayV9 = true;
   var HOST = 'https://maxgym.sk';
   var GA = 'G-CLP2PW76E6';
   var contextKey = 'maxgym-source-context-v2';
+  // Storage is used only after an explicit category choice. Keep the handover
+  // across a new tab/payment return as well as a reload in the same tab.
+  var durableKey = 'maxgym-source-context-v3';
   var age = 30 * 24 * 60 * 60 * 1000;
   var measured = {};
   var standaloneStarted = false;
@@ -26,7 +29,7 @@
     try {
       bridge = document.createElement('iframe'); bridge.hidden = true;
       bridge.title = 'MAXGYM optional measurement'; bridge.referrerPolicy = 'no-referrer';
-      bridge.src = HOST + '/meranie-potvrdenia/?v=20261130-v8';
+      bridge.src = HOST + '/meranie-potvrdenia/?v=20261205-v9';
       document.body.appendChild(bridge);
     } catch (_) { bridge = null; }
   }
@@ -44,7 +47,8 @@
       bridge.contentWindow.postMessage({event: 'maxgymStandalonePaid', status: 'paid',
         reference: payment.reference, processor: payment.processor,
         invoiceNumber: payment.invoiceNumber || 'SB-' + payment.reference,
-        amount: payment.amount, currency: payment.currency, consent: choice(readStored().hostConsent)}, HOST);
+        amount: payment.amount, currency: payment.currency, consent: choice(readStored().hostConsent),
+        meta: readStored().meta}, HOST);
       if (++attempts < 20 && !done) retry = setTimeout(send, 250);
       else window.removeEventListener('message', receive);
     };
@@ -63,10 +67,17 @@
   }
   function remember(data) {
     try { sessionStorage.setItem(contextKey, JSON.stringify(data)); } catch (_) {}
+    var c = choice(data.hostConsent);
+    if (accepted() || (c && (c.analytics || c.marketing))) {
+      var safe = {context: data.context, client: data.client, session: data.session, issued: data.issued};
+      try { localStorage.setItem(durableKey, JSON.stringify(safe)); } catch (_) {}
+    }
   }
   function readStored() {
     try {
-      var value = JSON.parse(sessionStorage.getItem(contextKey));
+      var raw = sessionStorage.getItem(contextKey);
+      if (!raw) { try { raw = localStorage.getItem(durableKey); } catch (_) {} }
+      var value = JSON.parse(raw);
       return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     } catch (_) { return {}; }
   }
@@ -88,6 +99,22 @@
     } catch (_) { return null; }
   }
   var landingContext = pageContext();
+  function linkedClient() {
+    // Identity alone never grants consent. Only read the host's public handover
+    // after SimplyBook's own optional-cookie acceptance.
+    if (!accepted()) return {};
+    try {
+      var raw = new URL(location.href).searchParams.get('host_url');
+      if (!raw) return {};
+      var host = new URL(raw), issued = Number(host.searchParams.get('mg_issued'));
+      if (host.origin !== HOST || !Number.isFinite(issued) || Date.now() < issued ||
+          Date.now() - issued >= 30 * 60000) return {};
+      var result = {issued: issued}, client = host.searchParams.get('mg_client'), session = host.searchParams.get('mg_session');
+      if (/^\d+\.\d+$/.test(client || '')) result.client = client;
+      if (/^\d{1,16}$/.test(session || '')) result.session = session;
+      return result;
+    } catch (_) { return {}; }
+  }
   function cleanPage(ctx) {
     var clean = new URL(location.origin + '/v2/');
     if (ctx) ['source', 'medium', 'campaign', 'content'].forEach(function (key) {
@@ -98,7 +125,10 @@
   function startStandalone() {
     if (window.parent !== window || !accepted()) return;
     startBridge();
-    var stored = readStored();
+    var stored = readStored(), linked = linkedClient();
+    if (linked.client) stored.client = linked.client;
+    if (linked.session) stored.session = linked.session;
+    if (linked.issued) stored.issued = linked.issued;
     if (landingContext) { stored.context = landingContext; remember(stored); }
     if (standaloneStarted) return;
     // Let the first-party bridge return the original client and campaign before the
@@ -118,6 +148,10 @@
       allow_google_signals: false, allow_ad_personalization_signals: false};
     if (/^https:\/\/(?:[a-z0-9-]+\.)*stripe\.com\/$/i.test(referrer)) {
       config.ignore_referrer = true; config.page_referrer = '';
+    }
+    if (ctx) {
+      config.campaign_name = ctx.campaign; config.campaign_source = ctx.source;
+      config.campaign_medium = ctx.medium; config.campaign_content = ctx.content;
     }
     // Keep the client and session handed over by the consented host, when available.
     if (/^\d+\.\d+$/.test(stored.client || '')) config.client_id = stored.client;
@@ -175,11 +209,16 @@
     var value = { context: message.analytics === true ? context(message.context) || landingContext : null, issued: Date.now() };
     var hostChoice = choice(message.consent);
     if (hostChoice) value.hostConsent = hostChoice;
+    if (hostChoice && hostChoice.marketing && message.meta && typeof message.meta === 'object') {
+      var fbc = message.meta.fbc, fbp = message.meta.fbp;
+      value.meta = {fbc: typeof fbc === 'string' && /^fb\.\d+\.\d{10,16}\.[a-z0-9_-]{1,500}$/i.test(fbc) ? fbc : '',
+        fbp: typeof fbp === 'string' && /^fb\.\d+\.\d{10,16}\.\d{1,40}$/.test(fbp) ? fbp : ''};
+    }
     if (message.analytics === true && typeof message.client === 'string' && /^\d+\.\d+$/.test(message.client)) value.client = message.client;
     if (message.analytics === true && /^\d{1,16}$/.test(String(message.session))) value.session = String(message.session);
     remember(value);
   });
-  if (window.parent !== window) window.parent.postMessage({ event: 'maxgymMeasurementReady', relayVersion: 8 }, HOST);
+  if (window.parent !== window) window.parent.postMessage({ event: 'maxgymMeasurementReady', relayVersion: 9 }, HOST);
 
   function deliver(payment) {
     if (window.parent !== window) {
@@ -252,8 +291,19 @@
     subscriptionStarted = true;
     try { require(['lib/plugin/PluginBroker'], function (Broker) {
       try {
-        Broker.getInstance().on('perform:event', observe);
-        document.documentElement.setAttribute('data-maxgym-paid-relay', '8');
+        var broker = Broker.getInstance();
+        broker.on('perform:event', observe);
+        // A fast Stripe return can finish rendering before async GTM subscribes.
+        // Read only the existing current pay-screen model; never fetch/create one.
+        var route = new URL(location.href).pathname + new URL(location.href).hash;
+        if (/(?:\/|#)invoice\/pay\//.test(route) && typeof broker.getPlugin === 'function') {
+          var plugin = broker.getPlugin('paid_events');
+          var controller = plugin && plugin._controller;
+          var invoice = controller && controller._invoiceModel;
+          if (invoice && typeof invoice.get === 'function')
+            observe('onFinishPayment', [null, {payment_processor: invoice.get('payment_processor')}, invoice]);
+        }
+        document.documentElement.setAttribute('data-maxgym-paid-relay', '9');
       } catch (_) { subscriptionStarted = false; setTimeout(subscribe, 250); }
     }, function () { subscriptionStarted = false; setTimeout(subscribe, 250); }); }
     catch (_) { subscriptionStarted = false; setTimeout(subscribe, 250); }

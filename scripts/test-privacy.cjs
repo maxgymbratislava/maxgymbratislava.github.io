@@ -79,8 +79,8 @@ assert.equal(b.window.fbq.queue.at(-1)[0], 'trackCustom');
 assert.equal(b.window.fbq.queue.at(-1)[1], 'PaidBooking');
 assert(!JSON.stringify(b.window.dataLayer).includes('private@example.com'));
 assert(!JSON.stringify(b.window.fbq.queue).includes('private@example.com'));
-assert(!JSON.stringify(b.window.dataLayer).includes('private-payment-id'));
-assert(!JSON.stringify(b.window.fbq.queue).includes('private-payment-id'));
+assert.equal(b.window.dataLayer.at(-1)[2].invoice_id, 'private-payment-id', 'Opaque invoice reference is required for reconciliation; never include email or payment URL');
+assert(!JSON.stringify(b.window.fbq.queue).includes('private@example.com'));
 b.complete({ data: { event: 'maxgymPaymentAccepted', reference: '102', processor: 'stripe' } });
 b.complete({ data: { event: 'bookingDone', id: 102, payment_processor: 'stripe' } });
 assert.equal(b.window.dataLayer.length, gaCount + 2, 'Distinct provider payments count separately');
@@ -91,8 +91,10 @@ b = boot(saved(true, true, Date.now() - 181 * 86400000));
 assert.equal(b.document.head.children.length, 0, 'Expired consent never loads tracking');
 b = boot({ version: 1, time: Date.now(), analytics: 'yes', marketing: true });
 assert.equal(b.document.head.children.length, 0, 'Invalid consent fails closed');
-b = boot(); b.complete(); b.click('Prijať všetko'); b.complete();
-assert.equal(b.window.dataLayer.length, 3, 'Never replay a pre-consent completion');
+b = boot(); b.complete(); b.click('Prijať všetko');
+assert.equal(b.window.dataLayer.filter(x => x[0] === 'event').length, 0, 'Never replay a pre-consent completion');
+b.complete();
+assert.equal(b.window.dataLayer.filter(x => x[0] === 'event').length, 1, 'A subsequent consented completion is counted');
 b = boot(saved(true, false)); b.complete();
 assert.equal(b.window.dataLayer.at(-1)[1], 'booking_paid');
 assert.equal(b.window.fbq, undefined);
@@ -100,97 +102,5 @@ b = boot(saved(false, true)); b.complete();
 assert.equal(b.window.fbq.queue.at(-1)[1], 'PaidBooking');
 assert.equal(b.window.gtag, undefined);
 
-const relaySource = readFileSync(process.argv[2] || 'scripts/simplybook-paid-gtm.html', 'utf8').replace(/<\/?script\b[^>]*>/g, '');
-function relay(dataLayer, origin = 'https://maxgymbratislava.simplybook.it', embedded = true) {
-  const calls = [];
-  const window = { dataLayer, addEventListener() {}, removeEventListener() {} };
-  window.parent = embedded ? {
-    postMessage(message, target) { calls.push([JSON.parse(JSON.stringify(message)), target]); }
-  } : window;
-  vm.runInNewContext(relaySource, { window, location: { origin }, document: { cookie: '' },
-    setTimeout() {}, clearTimeout() {} });
-  return calls;
-}
-assert.deepEqual(relay([{ event: 'purchase', payment_method: 'pay_later' }]), []);
-assert.deepEqual(relay([{ event: 'bookingDone' }]), []);
-const accepted = { event: 'paymentAccepted', id: 110, payment_processor: 'stripe', email: 'private@example.com' };
-const messages = relay([{ event: 'bookingDone' }, accepted]);
-assert.deepEqual(messages, [[{ event: 'maxgymPaymentAccepted', reference: '110', processor: 'stripe' }, 'https://maxgym.sk']]);
-b = boot(saved(true, false));
-b.complete({ data: messages[0][0] });
-b.complete({ data: { event: 'bookingDone', id: accepted.id, payment_processor: accepted.payment_processor } });
-assert.equal(b.window.dataLayer.filter(entry => entry[1] === 'booking_paid').length, 1);
-assert.deepEqual(relay([{ ...accepted, id: 'private@example.com' }]), []);
-assert.deepEqual(relay([{ ...accepted, payment_processor: 'delay' }]), []);
-assert.deepEqual(relay([{ event: 'paymentAccepted', transaction_id: 'legacy-id' }]), []);
-assert.deepEqual(relay([accepted], 'https://other.example'), []);
-assert.deepEqual(relay([accepted], undefined, false), []);
 
-// Test the real GTM script without making any network requests or GA4 events.
-function standalone(cookie, payments = [accepted], session = new Map()) {
-  const scripts = [];
-  const document = { cookie, referrer: 'https://maxgym.sk/checkout/private-token?private=secret',
-    head: { appendChild(script) { scripts.push(script); } },
-    createElement() { return {}; }, getElementById(id) { return scripts.find(s => s.id === id); } };
-  const window = { dataLayer: [], parent: null }; window.parent = window;
-  const context = { window, document, URL, Date,
-    location: { origin: 'https://maxgymbratislava.simplybook.it',
-      href: 'https://maxgymbratislava.simplybook.it/v2/invoice/private-token?utm_source=facebook&utm_medium=paid_social&utm_campaign=maxgym_pro_sparing_03&email=private@example.com#invoice/private-token' },
-    sessionStorage: { getItem: key => session.get(key), setItem: (key, value) => session.set(key, value) } };
-  for (const payment of payments) {
-    window.dataLayer.push(payment);
-    vm.runInNewContext(relaySource, context);
-  }
-  return { scripts, events: window.dataLayer.filter(e => e[0] === 'event'),
-    configs: window.dataLayer.filter(e => e[0] === 'config'), session };
-}
-for (const cookie of ['', 'cookies_accepted=no', 'cookies_accepted=necessary', 'cookies_accepted=yes_fake']) {
-  const result = standalone(cookie);
-  assert.equal(result.events.length, 0, 'Standalone requires its own explicit consent');
-  assert.equal(result.scripts.length, 0);
-}
-let direct = standalone('other=keep; cookies_accepted=yes', [accepted, accepted]);
-assert.equal(direct.events.length, 1, 'Standalone now records a paid event once');
-assert.equal(direct.events[0][1], 'booking_paid');
-assert.equal(direct.events[0][2].send_to, 'G-CLP2PW76E6');
-assert.equal(direct.events[0][2].page_location,
-  'https://maxgymbratislava.simplybook.it/v2/?utm_source=facebook&utm_medium=paid_social&utm_campaign=maxgym_pro_sparing_03');
-assert.equal(direct.configs[0][2].send_page_view, false);
-assert.equal(direct.configs[0][2].page_referrer, 'https://maxgym.sk/');
-assert(!JSON.stringify(direct.configs).includes('private'));
-assert.equal(direct.scripts.length, 1);
-assert(!JSON.stringify(direct.events).includes('private'));
-assert.equal(standalone('cookies_accepted=yes', [accepted], direct.session).events.length, 0, 'Reload does not duplicate payment');
-assert.equal(standalone('cookies_accepted=yes', [{ ...accepted, payment_processor: 'delay' }]).events.length, 0);
-
-// Reproduce a host that is not listening yet, then accepts the retry.
-const pendingTimers = [];
-const relayListeners = {};
-const relayCalls = [];
-const relayWindow = { dataLayer: [accepted],
-  addEventListener(name, fn) { relayListeners[name] = fn; },
-  removeEventListener(name) { delete relayListeners[name]; } };
-let hostReady = false;
-relayWindow.parent = { postMessage(message, origin) {
-  relayCalls.push({ message, origin });
-  if (hostReady) relayListeners.message({ source: relayWindow.parent, origin: 'https://maxgym.sk',
-    data: { event: 'maxgymPaymentAcknowledged', reference: message.reference } });
-} };
-vm.runInNewContext(relaySource, { window: relayWindow,
-  location: { origin: 'https://maxgymbratislava.simplybook.it' },
-  setTimeout(fn) { pendingTimers.push(fn); return pendingTimers.length; }, clearTimeout() {} });
-assert.equal(relayCalls.length, 1);
-assert.equal(pendingTimers.length, 1, 'Wait for receiver instead of silently losing payment');
-hostReady = true;
-pendingTimers.shift()();
-assert.equal(relayCalls.length, 2);
-assert.equal(pendingTimers.length, 0, 'Acknowledgement stops retries');
-assert.equal(relayListeners.message, undefined);
-b = boot(saved(true, false));
-b.complete({ data: messages[0][0] }); b.complete({ data: messages[0][0] });
-assert.equal(b.acknowledgements.length, 2, 'Receiver acknowledges duplicate retries');
-assert.equal(b.window.dataLayer.filter(e => e[1] === 'booking_paid').length, 1);
-b = boot(saved(false, false)); b.complete({ data: messages[0][0] });
-assert.equal(b.acknowledgements.length, 1, 'Declined consent is acknowledged without tracking');
-assert.equal(b.window.dataLayer, undefined);
-console.log('PASS: separate consents, source/origin, paid-event relay, URL redaction, payment deduplication and no replay.');
+console.log('PASS: consent categories, expiry, malformed choice, withdrawal, redaction, origins and duplicate messages. Relay integration covered by test-attribution.cjs.');

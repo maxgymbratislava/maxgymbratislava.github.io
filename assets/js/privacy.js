@@ -70,11 +70,21 @@
       mg_content: sourceContext.content || 'unknown', mg_source: sourceContext.source || 'unknown',
       mg_medium: sourceContext.medium || 'unknown' };
   };
+  const metaContext = () => {
+    if (!consent.marketing) return null;
+    const cookie = name => {
+      const found = document.cookie.split(';').map(x => x.trim()).find(x => x.startsWith(name + '='));
+      return found ? found.slice(name.length + 1) : '';
+    };
+    const fbc = cookie('_fbc'), fbp = cookie('_fbp');
+    return {fbc: /^fb\.\d+\.\d{10,16}\.[a-z0-9_-]{1,500}$/i.test(fbc) ? fbc : '',
+      fbp: /^fb\.\d+\.\d{10,16}\.\d{1,40}$/.test(fbp) ? fbp : ''};
+  };
   const sendContext = () => {
     if (!consent.analytics && !consent.marketing) return;
     const frame = document.querySelector('#maxgym-booking iframe');
     if (frame) frame.contentWindow.postMessage({ event: 'maxgymMeasurementContext',
-      analytics: consent.analytics, context: consent.analytics ? sourceContext : null,
+      analytics: consent.analytics, context: consent.analytics ? sourceContext : null, meta: metaContext(),
       client: consent.analytics ? gaClient : undefined, session: consent.analytics ? gaSession : undefined,
       consent: {version: 1, analytics: consent.analytics, marketing: consent.marketing,
         time: consent.time, issued: Date.now()}, issued: Date.now() }, 'https://maxgymbratislava.simplybook.it');
@@ -85,6 +95,17 @@
         for (const key of ['source', 'medium', 'campaign', 'content']) {
           if (sourceContext[key]) url.searchParams.set('utm_' + key, sourceContext[key]);
         }
+        // SimplyBook's path router drops ordinary UTM/_gl parameters. Its official
+        // host_url parameter is sticky, so preserve the consented source there too.
+        // No names, payment tokens or consent grants are transported in this URL.
+        const host = new URL(cleanLocation());
+        for (const key of ['source', 'medium', 'campaign', 'content']) {
+          if (sourceContext[key]) host.searchParams.set('utm_' + key, sourceContext[key]);
+        }
+        if (/^\d+\.\d+$/.test(gaClient || '')) host.searchParams.set('mg_client', gaClient);
+        if (/^\d{1,16}$/.test(gaSession || '')) host.searchParams.set('mg_session', gaSession);
+        host.searchParams.set('mg_issued', String(Date.now()));
+        url.searchParams.set('host_url', host.href);
         link.href = url.href;
       } catch (_) {}
     });
@@ -158,13 +179,13 @@
     if (message.event === 'maxgymMeasurementReady') {
       sendContext();
       // A clearly labelled non-purchase smoke check; never a synthetic paid conversion.
-      if (message.relayVersion === 8 && new URL(location.href).searchParams.get('mg_measurement_check') === '1' &&
-          !countedPayments.has('diagnostic-v8')) {
-        countedPayments.add('diagnostic-v8');
+      if (message.relayVersion === 9 && new URL(location.href).searchParams.get('mg_measurement_check') === '1' &&
+          !countedPayments.has('diagnostic-v9')) {
+        countedPayments.add('diagnostic-v9');
         if (consent.analytics && gaStarted) window.gtag('event', 'maxgym_measurement_check',
-          {measurement_version: 8, test_kind: 'non_purchase', ...attribution()});
+          {measurement_version: 9, test_kind: 'non_purchase', ...attribution()});
         if (consent.marketing && metaStarted) window.fbq('trackCustom', 'MAXGYMMeasurementCheck',
-          {measurement_version: 8, test_kind: 'non_purchase'});
+          {measurement_version: 9, test_kind: 'non_purchase'});
       }
       return;
     }
