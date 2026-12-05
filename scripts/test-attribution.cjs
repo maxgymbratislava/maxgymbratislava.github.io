@@ -52,7 +52,7 @@ function child({standalone=false,cookie=true,url='https://maxgymbratislava.simpl
  const ga=()=>window.dataLayer?window.dataLayer.map(x=>Array.from(x)).filter(x=>x[0]==='event'):[];
  return{attrs,posts,ss,finish,ga,context,window,document,bridgePosts,flush:()=>{if(!standalone)return;let n=0;while(timers.length&&n++<300){const batch=timers;timers=[];batch.forEach(fn=>fn())}},emit:(data,origin,source)=>[...(listeners.message||[])].forEach(fn=>fn({data,origin,source}))};
 }
-let c=child();assert.equal(c.attrs['data-maxgym-paid-relay'],'8');c.finish({status:'pending'});c.finish({},{payment_processor:'delay'});assert.equal(c.posts.filter(x=>x.d.event==='maxgymPaymentAccepted').length,0);
+let c=child();assert.equal(c.attrs['data-maxgym-paid-relay'],'9');c.finish({status:'pending'});c.finish({},{payment_processor:'delay'});assert.equal(c.posts.filter(x=>x.d.event==='maxgymPaymentAccepted').length,0);
 c.finish();c.flush();let msg=c.posts.find(x=>x.d.event==='maxgymPaymentAccepted').d;assert.equal(msg.invoiceNumber,'SI-2026000042');assert.equal(msg.amount,10);c.finish();c.flush();assert.equal(c.posts.filter(x=>x.d.event==='maxgymPaymentAccepted').length,1);
 h=host({a:true,m:true});h.send(msg);assert.equal(h.ga()[1][2].value,10,'Paid model to host purchase is linked');
 c=child({standalone:true});c.finish();c.flush();assert.equal(c.ga().filter(x=>x[1]==='purchase').length,1);assert(!JSON.stringify(c.ga()).includes('private-token'));assert.equal(c.ga()[1][2].transaction_id,'SI-2026000042');
@@ -70,7 +70,7 @@ let unknown=child({standalone:true}); unknown.finish();unknown.flush();
 assert.equal(unknown.ga().find(x=>x[1]==='purchase')[2].mg_campaign,'unknown');
 let handover=child({standalone:true});
 const frame=handover.document.body.children.find(x=>x.tagName==='iframe');
-assert.equal(frame.src,'https://maxgym.sk/meranie-potvrdenia/?v=20261130-v8');assert.equal(frame.referrerPolicy,'no-referrer');
+assert.equal(frame.src,'https://maxgym.sk/meranie-potvrdenia/?v=20261205-v9');assert.equal(frame.referrerPolicy,'no-referrer');
 const sourceMessage={event:'maxgymBridgeReady',analytics:true,client:'12345.67890',context:{campaign:'maxgym_pro_sparing_03',content:'sparing',source:'instagram',medium:'paid_social',time:Date.now()}};
 handover.emit(sourceMessage,'https://foreign.example',frame.contentWindow);
 assert.equal(handover.ss.has('maxgym-source-context-v2'),false,'Foreign source rejected');
@@ -102,7 +102,7 @@ console.log('PASS: paid model, actual invoice, redirect source continuity, unkno
 
 let late=child({standalone:true,lateRequire:true});
 assert.equal(late.attrs['data-maxgym-paid-relay'],undefined);
-late.flush();assert.equal(late.attrs['data-maxgym-paid-relay'],'8','Late RequireJS must still be subscribed');
+late.flush();assert.equal(late.attrs['data-maxgym-paid-relay'],'9','Late RequireJS must still be subscribed');
 late.finish();late.flush();assert.equal(late.ga().filter(x=>x[1]==='purchase').length,1);
 let stripe=child({standalone:true,referrer:'https://checkout.stripe.com/c/pay/private-token'});stripe.flush();
 const config=stripe.window.dataLayer.map(x=>Array.from(x)).find(x=>x[0]==='config')[2];
@@ -111,7 +111,7 @@ let normal=child({standalone:true,referrer:'https://instagram.com/'});normal.flu
 const normalConfig=normal.window.dataLayer.map(x=>Array.from(x)).find(x=>x[0]==='config')[2];
 assert.equal('ignore_referrer' in normalConfig,false,'Do not erase normal incoming sources');
 let diagnostic=host({a:true,m:true,url:'https://maxgym.sk/rezervacia/?mg_measurement_check=1&utm_campaign=measurement_diagnostic_20261130'});
-diagnostic.send({event:'maxgymMeasurementReady',relayVersion:8});
+diagnostic.send({event:'maxgymMeasurementReady',relayVersion:9});
 assert(diagnostic.ga().some(x=>x[1]==='maxgym_measurement_check'));
 assert(diagnostic.meta().some(x=>x[0]==='trackCustom'&&x[1]==='MAXGYMMeasurementCheck'));
 assert(!diagnostic.ga().some(x=>x[1]==='purchase'));
