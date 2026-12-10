@@ -26,9 +26,9 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261102-logo">
-  <script src="https://simplybook.me/v2/widget/widget.js" defer></script>
-  <script src="/assets/js/booking.js?v=20261026" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261210-booking">
+  <script id="simplybook-sdk" src="https://simplybook.me/v2/widget/widget.js" async></script>
+  <script src="/assets/js/booking.js?v=20261210" defer></script>
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261118" defer></script>
 </head>
@@ -56,13 +56,21 @@
     <p style="margin-bottom:12px">Vyber si fitko (<strong>MaxGym Pro</strong> alebo <strong>MaxGym Solo</strong>), dĺžku vstupu 75 alebo 150 minút a voľný termín. Po potvrdení rezervácie ti e-mailom príde vstupný PIN kód.</p>
     <p style="margin-bottom:12px">Rezervuj si termín aspoň <strong>30 minút vopred</strong>. Rezerváciu môžeš bezplatne zmeniť alebo zrušiť najneskôr <strong>24 hodín pred začiatkom</strong>.</p>
     <p class="note" style="margin-bottom:24px">Vstupný kód otvára <strong>len dvere fitka, ktoré si si rezervoval</strong> — pri výbere služby si preto skontroluj, že rezervuješ to správne.</p>
+    <div class="booking-choices" aria-labelledby="book-session">
+      <h2 id="book-session">Rezervovať tréning</h2>
+      <p>Vyber si vstup a pozri si voľné termíny v rezervačnom kalendári.</p>
+      <ul>
+        <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/2/"><strong>PRO · 75 min</strong><span>20 € <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/4/"><strong>PRO · 150 min</strong><span>35 € <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/3/"><strong>SOLO · 75 min</strong><span>10 € <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/5/"><strong>SOLO · 150 min</strong><span>17 € <span aria-hidden="true">→</span></span></a></li>
+      </ul>
+    </div>
     <p class="price-note" style="margin:0 0 8px"><strong>Balíčky PRO:</strong> 3 × 75 min za 54 € (7 dní) alebo 12 × 75 min za 192 € (1 mesiac).</p>
     <p class="price-note" style="margin:0 0 8px"><strong>Balíčky SOLO:</strong> 3 × 75 min za 27 € (7 dní) alebo 12 × 75 min za 96 € (1 mesiac).</p>
     <p class="price-note" style="margin:0 0 12px">Pri kúpe si vyber fitko a dátum začiatku. Balíček platí len na 75-minútové vstupy do zvoleného fitka.</p>
     <p style="margin:0 0 20px"><a class="btn" href="https://maxgymbratislava.simplybook.it/v2/packages/">Vybrať balíček PRO alebo SOLO</a></p>
-    <p class="price-note" style="margin:0 0 20px">Rezerváciu môžeš otvoriť aj <a href="https://maxgymbratislava.simplybook.it/v2/book/" target="_blank" rel="noopener" style="color:var(--red)">na samostatnej stránke</a>.</p>
-    <div id="maxgym-booking" class="booking-widget" data-title="Rezervačný systém MaxGym"></div>
-    <p class="price-note" style="margin:20px 0 0">V prípade problémov s rezerváciou si môžete rezerváciu otvoriť <a href="https://maxgymbratislava.simplybook.it/v2/book/" target="_blank" rel="noopener" style="color:var(--red)">na samostatnej stránke</a>.</p>
+    <div id="maxgym-booking" class="booking-widget" data-await-size data-title="Rezervačný systém MaxGym"></div>
   </div>
 </section>
 

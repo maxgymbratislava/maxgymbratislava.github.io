@@ -26,9 +26,9 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261102-logo">
-  <script src="https://simplybook.me/v2/widget/widget.js" defer></script>
-  <script src="/assets/js/booking.js?v=20261026" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261210-booking">
+  <script id="simplybook-sdk" src="https://simplybook.me/v2/widget/widget.js" async></script>
+  <script src="/assets/js/booking.js?v=20261210" defer></script>
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261118" defer></script>
 </head>
@@ -53,13 +53,21 @@
   <p style="margin-bottom:12px">Choose your gym (<strong>MaxGym Pro</strong> or <strong>MaxGym Solo</strong>), a 75 or 150 minute session and an available slot. After confirmation, you will receive your entry PIN by email.</p>
   <p style="margin-bottom:12px">Book at least <strong>30 minutes in advance</strong>. You can change or cancel your reservation free of charge no later than <strong>24 hours before your session</strong>.</p>
   <p class="note" style="margin-bottom:24px">Your entry code opens <strong>only the doors of the gym you booked</strong> — make sure you choose the right one.</p>
+  <div class="booking-choices" aria-labelledby="book-session">
+    <h2 id="book-session">Book a session</h2>
+    <p>Choose a session to see available times in the booking calendar.</p>
+    <ul>
+      <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/2/"><strong>PRO · 75 min</strong><span>20 € <span aria-hidden="true">→</span></span></a></li>
+      <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/4/"><strong>PRO · 150 min</strong><span>35 € <span aria-hidden="true">→</span></span></a></li>
+      <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/3/"><strong>SOLO · 75 min</strong><span>10 € <span aria-hidden="true">→</span></span></a></li>
+      <li><a href="https://maxgymbratislava.simplybook.it/v2/book/service/5/"><strong>SOLO · 150 min</strong><span>17 € <span aria-hidden="true">→</span></span></a></li>
+    </ul>
+  </div>
   <p class="price-note" style="margin:0 0 8px"><strong>PRO packages:</strong> 3 × 75 min for €54 (7 days) or 12 × 75 min for €192 (1 month).</p>
   <p class="price-note" style="margin:0 0 8px"><strong>SOLO packages:</strong> 3 × 75 min for €27 (7 days) or 12 × 75 min for €96 (1 month).</p>
   <p class="price-note" style="margin:0 0 12px">Choose your gym and start date when you buy. Your package is valid only for 75-minute sessions at the gym you choose.</p>
   <p style="margin:0 0 20px"><a class="btn" href="https://maxgymbratislava.simplybook.it/v2/packages/">Choose a PRO or SOLO package</a></p>
-  <p class="price-note" style="margin:0 0 20px">You can also <a href="https://maxgymbratislava.simplybook.it/v2/book/" target="_blank" rel="noopener" style="color:var(--red)">open bookings on a separate page</a>.</p>
-  <div id="maxgym-booking" class="booking-widget" data-title="MaxGym booking system"></div>
-  <p class="price-note" style="margin:20px 0 0">If you have trouble booking, you can <a href="https://maxgymbratislava.simplybook.it/v2/book/" target="_blank" rel="noopener" style="color:var(--red)">open the booking system on a separate page</a>.</p>
+  <div id="maxgym-booking" class="booking-widget" data-await-size data-title="MaxGym booking system"></div>
 </div></section>
 <footer id="kontakt">
   <div class="container">
