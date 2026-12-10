@@ -182,7 +182,13 @@ body.lightbox-open { overflow: hidden; }
 .info-block .tip { color: var(--muted); font-size: 0.9rem; }
 
 /* ── Rezervace ── */
-.booking-widget:empty { min-height: 780px; }
+.booking-choices { margin: 0 0 28px; }
+.booking-choices h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.booking-choices ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 10px; list-style: none; margin-top: 12px; }
+.booking-choices a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; border: 1px solid #665054; border-radius: 6px; background: var(--card); color: var(--text); text-decoration: none; }
+.booking-choices a:hover, .booking-choices a:focus-visible { background: var(--red-dark); color: #fff; }
+/* Keep the real width for SimplyBook's layout, without showing its initial blank frame. */
+.booking-widget[data-await-size] { height: 0; min-height: 0; overflow: hidden; visibility: hidden; }
 .booking-widget iframe { display: block; width: 100%; border: 0; border-radius: 6px; background: #fff; }
 
 /* ── Právní stránky ── */
