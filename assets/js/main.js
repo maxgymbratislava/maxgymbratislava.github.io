@@ -90,7 +90,7 @@ if (lightbox) {
 
   const openLightbox = (img) => {
     previousFocus = img;
-    lbImg.src = img.currentSrc || img.src;
+    lbImg.src = img.dataset.full || img.currentSrc || img.src;
     lbImg.alt = img.alt;
     lightbox.classList.add('open');
     lightbox.setAttribute('aria-hidden', 'false');
