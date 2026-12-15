@@ -282,6 +282,7 @@
     b.addEventListener('click', action); buttons.append(b); return b;
   };
   const persist = (a, m) => {
+    if (!m || (consent.analytics && !a)) { try { window.dispatchEvent(new Event('mg-capi-revoke')); } catch {} }
     const revoked = (consent.analytics && !a) || (consent.marketing && !m);
     consent = { version: 1, analytics: a, marketing: m, time: Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(consent)); } catch (_) {}
@@ -314,3 +315,62 @@
   apply();
 })();
 
+
+;// Append to the first-party privacy script and the consent bridge only. No blocking requests.
+(() => {
+  'use strict';
+  if (location.origin !== 'https://maxgym.sk' || window.mgBinding1) return;
+  window.mgBinding1 = true;
+  const key = 'maxgym-capi-cancel-v1', consentKey = 'maxgym-consent-v1';
+  const read = k => {try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+  const post = data => fetch('https://meranie.maxgym.sk/?op=bind', {mode:'cors',
+    method:'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+    redirect:'error', keepalive:true, headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data)
+  }).catch(()=>{});
+  const revoke = () => {
+    try {
+      const t=read(key);
+      if (!t || !/^[a-f0-9]{64}$/.test(t.id)) return;
+      if (Date.now() - t.time < 10800000) post({action:'revoke',cancel:t.id});
+      localStorage.removeItem(key);
+    } catch {}
+  };
+  window.addEventListener('mg-capi-revoke',revoke);
+  window.addEventListener('storage',e=>{if(e.key===consentKey && !read(consentKey)?.marketing)revoke();});
+  const tag = name => (document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))||'').slice(name.length+1);
+  function source(c,now){
+    if(c.analytics!==true)return null;
+    const s=read('maxgym-source-v1');
+    if(!s||s.basis!=='tagged_click'||!Number.isFinite(s.time)||now<s.time||now-s.time>=30*86400000||
+       s.medium!=='paid_social'||!['ig','fb','instagram','facebook'].includes(s.source))return null;
+    if(/^[1-9]\d{9,19}$/.test(s.content))return s.content;
+    if(s.campaign==='maxgym_ako_sparing_20261216'&&s.content==='ako_to_funguje')return '52635903166045';
+    return null;
+  }
+  const done=new Set();
+  window.addEventListener('message', e=>{
+    try {
+      if(e.origin!=='https://maxgymbratislava.simplybook.it'||!e.source||e.data?.event!=='mgPreInvoice1')return;
+      const embedded=window.parent===window;
+      if(embedded ? e.source!==document.querySelector('#maxgym-booking iframe')?.contentWindow :
+        (e.source!==window.parent || location.pathname!=='/meranie-potvrdenia/'))return;
+      const c=read(consentKey),now=Date.now();
+      if(c?.version!==1||c.marketing!==true||!Number.isFinite(c.time)||c.time>now||now-c.time>=180*86400000)return;
+      const {ref,invoice,digest,currency,cents}=e.data;
+      if(!/^[a-f0-9]{64}$/.test(digest)||!/^[1-9]\d{0,15}$/.test(ref)||!/^SI-\d{8,18}$/.test(invoice)||
+         currency!=='EUR'||!Number.isInteger(cents)||cents<1||cents>100000||done.has(ref))return;
+      const fbc=tag('_fbc'),fbp=tag('_fbp');
+      if(!/^fb\.\d{1,2}\.\d{10,16}\.\d{1,40}$/.test(fbp)&&!/^fb\.\d{1,2}\.\d{10,16}\.[A-Za-z0-9_-]{1,500}$/.test(fbc))return;
+      let t=read(key);
+      if(!t||!/^[a-f0-9]{64}$/.test(t.id)||!Number.isFinite(t.time)||now-t.time>=10800000||now<t.time){
+        t={id:Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')};
+      }
+      t.time=now;localStorage.setItem(key,JSON.stringify(t));
+      done.add(ref);
+      post({action:'reserve',ref,invoice,digest,currency,cents,matchable:true,
+        marketing:true,analytics:c.analytics===true,version:1,issued:Math.floor(now/1000),
+        consented:Math.floor(c.time/1000),ad:source(c,now),cancel:t.id});
+    }catch{}
+  });
+})();
