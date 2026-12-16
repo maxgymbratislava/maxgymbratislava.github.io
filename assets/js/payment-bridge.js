@@ -1,3 +1,8 @@
+// MAXGYM visit attribution 20261216. Keep purchase validation and consent independent.
+(() => {
+  'use strict';
+  const freshVisit = (time,age=30*60000) => Number.isFinite(time) && Date.now() >= time && Date.now()-time < age;
+  let visitForBinding = () => null;
 // Optional measurement only. No booking, payment, access-code or customer API calls.
 (() => {
   'use strict';
@@ -27,12 +32,15 @@
     const saved = savedChoice();
     if (saved) result.consent = {...saved, issued: Date.now()};
     if (c.analytics) {
-      const source = read('maxgym-source-v1');
-      if (source && source.basis === 'tagged_click' && tag(source.campaign) && Number.isFinite(source.time) &&
-          Date.now() >= source.time && Date.now() - source.time < 30 * 86400000) {
-        result.context = {campaign: tag(source.campaign), content: tag(source.content),
-          source: tag(source.source), medium: tag(source.medium), time: source.time, basis: 'tagged_click'};
-      }
+      // Provide earlier contact only for the same tab, never as the current landing.
+      try {
+        const v=JSON.parse(sessionStorage.getItem('maxgym-visit-v2'));
+        if (v && freshVisit(v.time) && v.prior && freshVisit(v.prior.time,30*86400000)) {
+          result.priorVisitTime=v.time;
+          result.prior={campaign:tag(v.prior.campaign),content:tag(v.prior.content),
+            source:tag(v.prior.source),medium:tag(v.prior.medium),time:v.prior.time};
+        }
+      } catch (_) {}
       const match = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d+\.\d+)(?:;|$)/);
       if (match) result.client = match[1];
     }
@@ -42,6 +50,14 @@
     if (event.origin !== SB || event.source !== window.parent || !event.data) return;
     const p = event.data;
     if (p.event === 'maxgymBridgeHello') { ready(); return; }
+    if (p.event === 'maxgymCheckoutSource') {
+      const v = p.context;
+      const current = consent().analytics && v && v.basis==='paid_visit' && freshVisit(v.time) ?
+        {time:v.time,basis:v.basis,campaign:tag(v.campaign),content:tag(v.content),
+          source:tag(v.source),medium:tag(v.medium)} : null;
+      visitForBinding = () => current;
+      return;
+    }
     if (p.event !== 'maxgymStandalonePaid' || p.status !== 'paid' ||
         typeof p.reference !== 'string' || !/^[a-z0-9_-]{1,80}$/i.test(p.reference) ||
         typeof p.invoiceNumber !== 'string' || !/^[a-z0-9_-]{1,80}$/i.test(p.invoiceNumber) ||
@@ -121,8 +137,8 @@
   const tag = name => (document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))||'').slice(name.length+1);
   function source(c,now){
     if(c.analytics!==true)return null;
-    const s=read('maxgym-source-v1');
-    if(!s||s.basis!=='tagged_click'||!Number.isFinite(s.time)||now<s.time||now-s.time>=30*86400000||
+    const s=visitForBinding();
+    if(!s||s.basis!=='paid_visit'||!s.campaign||!freshVisit(s.time)||
        s.medium!=='paid_social'||!['ig','fb','instagram','facebook'].includes(s.source))return null;
     if(/^[1-9]\d{9,19}$/.test(s.content))return s.content;
     if(s.campaign==='maxgym_ako_sparing_20261216'&&s.content==='ako_to_funguje')return '52635903166045';
@@ -153,4 +169,5 @@
         consented:Math.floor(c.time/1000),ad:source(c,now),cancel:t.id});
     }catch{}
   });
+})();
 })();
