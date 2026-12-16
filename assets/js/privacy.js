@@ -1,3 +1,8 @@
+// MAXGYM visit attribution 20261216. Keep purchase validation and consent independent.
+(() => {
+  'use strict';
+  const freshVisit = (time,age=30*60000) => Number.isFinite(time) && Date.now() >= time && Date.now()-time < age;
+  let visitForBinding = () => null;
 // Optional measurement is loaded only after an explicit, category-specific consent.
 (() => {
   'use strict';
@@ -33,42 +38,91 @@
   let metaStarted = false;
   const countedPayments = new Set();
   const countedPurchases = new Set();
+  // Only an active visit may supply the source of a conversion.
+  // Keep the last marked paid link separately for 30 days, never as a fallback.
   const SOURCE_KEY = 'maxgym-source-v1';
-  const SOURCE_AGE = 30 * 24 * 60 * 60 * 1000;
+  const VISIT_KEY = 'maxgym-visit-v2';
+  const HISTORY_KEY = 'maxgym-paid-touch-v2';
+  const SOURCE_AGE = 30 * 86400000;
   let sourceContext = null;
   let gaClient, gaSession;
-  const cleanTag = value => typeof value === 'string' && /^[a-z0-9 _.,|:/-]{1,150}$/i.test(value) ? value : '';
+  const cleanTag = value => typeof value === 'string' && /^[a-z0-9 _.,|:/-]{1,150}$/i.test(value) ? value.trim() : '';
+  const isPaid = s => !!(s && s.campaign && s.medium === 'paid_social' &&
+    ['ig', 'fb', 'instagram', 'facebook'].includes(s.source) && s.content.toLowerCase() !== 'link_in_bio');
+  const pastTouch = v => {
+    if (!v || !['tagged_click','paid_visit'].includes(v.basis) || !freshVisit(v.time,SOURCE_AGE)) return null;
+    const touch = {campaign:cleanTag(v.campaign), content:cleanTag(v.content),
+      source:cleanTag(v.source).toLowerCase(), medium:cleanTag(v.medium).toLowerCase(), time:v.time, basis:'paid_visit'};
+    return isPaid(touch) ? touch : null;
+  };
+  const lastPaid = () => {
+    try {
+      const current = pastTouch(JSON.parse(localStorage.getItem(HISTORY_KEY)));
+      const legacy = pastTouch(JSON.parse(localStorage.getItem(SOURCE_KEY)));
+      localStorage.removeItem(SOURCE_KEY);
+      const touch = current || legacy;
+      if (touch) localStorage.setItem(HISTORY_KEY, JSON.stringify(touch));
+      else localStorage.removeItem(HISTORY_KEY);
+      return touch;
+    } catch (_) { return null; }
+  };
   const readSource = () => {
     if (!consent.analytics) return null;
     const params = new URL(location.href).searchParams;
-    const campaign = cleanTag(params.get('utm_campaign'));
-    if (campaign) {
-      sourceContext = { campaign, source: cleanTag(params.get('utm_source')),
-        medium: cleanTag(params.get('utm_medium')), content: cleanTag(params.get('utm_content')),
-        time: Date.now(), basis: 'tagged_click' };
-      try { localStorage.setItem(SOURCE_KEY, JSON.stringify(sourceContext)); } catch (_) {}
+    const get = k => cleanTag(params.get('utm_'+k));
+    const tagged = Array.from(params.keys()).some(k => /^utm_/i.test(k));
+    let ref = null, nav = '';
+    try { if (document.referrer) ref = new URL(document.referrer); } catch (_) {}
+    try { nav = performance.getEntriesByType('navigation')[0].type; } catch (_) {}
+    const inside = ref && ref.origin === 'https://maxgym.sk';
+    const returning = ref && (ref.origin === 'https://maxgymbratislava.simplybook.it' ||
+      /(^|\.)stripe\.com$/i.test(ref.hostname)) && /\/rezervacia\/?$/.test(location.pathname);
+    const prev = lastPaid();
+    let v;
+    try { v = JSON.parse(sessionStorage.getItem(VISIT_KEY)); } catch (_) {}
+    const same = v && freshVisit(v.time) && ['paid_visit','tagged_visit','referral','unknown'].includes(v.basis);
+    // A new untagged entry never inherits the last paid visit.
+    if (!tagged && !params.has('fbclid') && !params.has('gclid') &&
+        (inside || returning || nav === 'reload' || nav === 'back_forward') && same) {
+      sourceContext = {campaign:cleanTag(v.campaign), content:cleanTag(v.content),
+        source:cleanTag(v.source), medium:cleanTag(v.medium), time:v.time, basis:v.basis, prior:pastTouch(v.prior)};
     } else {
-      try {
-        const previous = JSON.parse(localStorage.getItem(SOURCE_KEY));
-        if (previous && cleanTag(previous.campaign) && previous.basis === 'tagged_click' &&
-            Number.isFinite(previous.time) && Date.now() - previous.time >= 0 &&
-            Date.now() - previous.time < SOURCE_AGE) sourceContext = {
-          campaign: cleanTag(previous.campaign), source: cleanTag(previous.source),
-          medium: cleanTag(previous.medium), content: cleanTag(previous.content),
-          time: previous.time, basis: 'tagged_click'
-        };
-        else { sourceContext = null; localStorage.removeItem(SOURCE_KEY); }
-      } catch (_) { sourceContext = null; }
+      const source = get('source').toLowerCase(), medium = get('medium').toLowerCase();
+      const entry = {campaign:get('campaign'), content:get('content'), source, medium,
+        time:Date.now(), basis:'unknown', prior:prev};
+      if (tagged) {
+        entry.basis = isPaid(entry) ? 'paid_visit' : 'tagged_visit';
+      } else if (ref && !inside && !returning) {
+        entry.basis = 'referral';
+        // Never forward an arbitrary referrer URL or path.
+        entry.source = /(^|\.)instagram\.com$/i.test(ref.hostname) ? 'instagram' :
+          /(^|\.)facebook\.com$/i.test(ref.hostname) ? 'facebook' : 'external';
+        entry.medium = 'referral';
+      }
+      if (entry.basis === 'paid_visit') {
+        if (same && v.basis === 'paid_visit' && v.campaign === entry.campaign &&
+            v.content === entry.content && (nav === 'reload' || nav === 'back_forward')) {
+          entry.time = v.time; entry.prior = pastTouch(v.prior);
+        }
+        try { localStorage.setItem(HISTORY_KEY,JSON.stringify(pastTouch(entry))); } catch (_) {}
+      }
+      sourceContext = entry;
     }
+    try { sessionStorage.setItem(VISIT_KEY,JSON.stringify(sourceContext)); } catch (_) {}
     return sourceContext;
   };
+  const currentVisit = () => consent.analytics && sourceContext && freshVisit(sourceContext.time) ? sourceContext : null;
+  visitForBinding = currentVisit;
   const attribution = () => {
-    if (!sourceContext || Date.now() - sourceContext.time >= SOURCE_AGE) return {
-      mg_attribution: 'unknown', mg_campaign: 'unknown', mg_content: 'unknown'
-    };
-    return { mg_attribution: 'tagged_click_30d', mg_campaign: sourceContext.campaign,
-      mg_content: sourceContext.content || 'unknown', mg_source: sourceContext.source || 'unknown',
-      mg_medium: sourceContext.medium || 'unknown' };
+    const s = currentVisit();
+    const previous = s && pastTouch(s.prior);
+    const fields = {mg_attribution:s?.basis || 'unknown', mg_campaign:s?.campaign || 'unknown',
+      mg_content:s?.content || 'unknown', mg_source:s?.source || 'unknown', mg_medium:s?.medium || 'unknown'};
+    if (previous) {
+      fields.mg_prior_campaign = previous.campaign;
+      if (previous.content) fields.mg_prior_content = previous.content;
+    }
+    return fields;
   };
   const metaContext = () => {
     if (!consent.marketing) return null;
@@ -80,31 +134,35 @@
     return {fbc: /^fb\.\d+\.\d{10,16}\.[a-z0-9_-]{1,500}$/i.test(fbc) ? fbc : '',
       fbp: /^fb\.\d+\.\d{10,16}\.\d{1,40}$/.test(fbp) ? fbp : ''};
   };
+  const originalBookingLinks = new WeakMap();
   const sendContext = () => {
     if (!consent.analytics && !consent.marketing) return;
+    const sourceContext = currentVisit();
     const frame = document.querySelector('#maxgym-booking iframe');
     if (frame) frame.contentWindow.postMessage({ event: 'maxgymMeasurementContext',
       analytics: consent.analytics, context: consent.analytics ? sourceContext : null, meta: metaContext(),
       client: consent.analytics ? gaClient : undefined, session: consent.analytics ? gaSession : undefined,
       consent: {version: 1, analytics: consent.analytics, marketing: consent.marketing,
         time: consent.time, issued: Date.now()}, issued: Date.now() }, 'https://maxgymbratislava.simplybook.it');
-    if (consent.analytics && sourceContext) document.querySelectorAll('a[href]').forEach(link => {
+    if (consent.analytics && document.querySelectorAll) document.querySelectorAll('a[href]').forEach(link => {
       try {
-        const url = new URL(link.href);
+        const url = new URL(originalBookingLinks.get(link) || link.href);
         if (url.origin !== 'https://maxgymbratislava.simplybook.it') return;
+        originalBookingLinks.set(link,url.href);
+        if (!sourceContext) { link.href=url.href; return; }
         for (const key of ['source', 'medium', 'campaign', 'content']) {
           if (sourceContext[key]) url.searchParams.set('utm_' + key, sourceContext[key]);
         }
         // SimplyBook's path router drops ordinary UTM/_gl parameters. Its official
         // host_url parameter is sticky, so preserve the consented source there too.
         // No names, payment tokens or consent grants are transported in this URL.
-        const host = new URL(cleanLocation());
+        const host = new URL(location.href); host.search = ""; host.hash = "";
         for (const key of ['source', 'medium', 'campaign', 'content']) {
           if (sourceContext[key]) host.searchParams.set('utm_' + key, sourceContext[key]);
         }
         if (/^\d+\.\d+$/.test(gaClient || '')) host.searchParams.set('mg_client', gaClient);
         if (/^\d{1,16}$/.test(gaSession || '')) host.searchParams.set('mg_session', gaSession);
-        host.searchParams.set('mg_issued', String(Date.now()));
+        host.searchParams.set('mg_issued', String(sourceContext.time));
         url.searchParams.set('host_url', host.href);
         link.href = url.href;
       } catch (_) {}
@@ -244,6 +302,9 @@
   });
 
   const clearMeasurementCookies = () => {
+    sourceContext = null;
+    try { sessionStorage.removeItem(VISIT_KEY); } catch (_) {}
+    try { localStorage.removeItem(HISTORY_KEY); } catch (_) {}
     try {
       localStorage.removeItem(SOURCE_KEY);
       for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -313,6 +374,17 @@
   document.body.append(panel, reopen);
   if (!stored) clearMeasurementCookies();
   apply();
+  // A restored tab must not reissue an old tagged checkout link.
+  window.addEventListener('pageshow', event => { if (event.persisted && consent.analytics) sendContext(); });
+  window.addEventListener('storage', event => {
+    if (event.key !== KEY) return;
+    try { if (JSON.parse(event.newValue)?.analytics === true) return; } catch (_) {}
+    sourceContext = null;
+    try { sessionStorage.removeItem(VISIT_KEY); } catch (_) {}
+    if (document.querySelectorAll) document.querySelectorAll('a[href]').forEach(link => {
+      if (originalBookingLinks.has(link)) link.href = originalBookingLinks.get(link);
+    });
+  });
 })();
 
 
@@ -341,8 +413,8 @@
   const tag = name => (document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))||'').slice(name.length+1);
   function source(c,now){
     if(c.analytics!==true)return null;
-    const s=read('maxgym-source-v1');
-    if(!s||s.basis!=='tagged_click'||!Number.isFinite(s.time)||now<s.time||now-s.time>=30*86400000||
+    const s=visitForBinding();
+    if(!s||s.basis!=='paid_visit'||!s.campaign||!freshVisit(s.time)||
        s.medium!=='paid_social'||!['ig','fb','instagram','facebook'].includes(s.source))return null;
     if(/^[1-9]\d{9,19}$/.test(s.content))return s.content;
     if(s.campaign==='maxgym_ako_sparing_20261216'&&s.content==='ako_to_funguje')return '52635903166045';
@@ -373,4 +445,5 @@
         consented:Math.floor(c.time/1000),ad:source(c,now),cancel:t.id});
     }catch{}
   });
+})();
 })();
