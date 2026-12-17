@@ -7,6 +7,11 @@
 (() => {
   'use strict';
   const GA = 'G-CLP2PW76E6';
+  // Only a verified MAXGYM Google Ads destination may enable this feature.
+  const ADS = 'AW-18640260566';
+  const adsEnabled = /^AW-[1-9]\d{5,19}$/.test(ADS);
+  const ADS_KEY = 'maxgym-google-ads-v1';
+  const DENY_KEY = 'maxgym-withdrawn-v1';
   const PIXEL = '1122181130227280';
   const KEY = 'maxgym-consent-v1';
   const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
@@ -24,17 +29,41 @@
     necessary: 'Nevyhnutné úložisko je vždy povolené. Voľbu uchovávame 180 dní.',
     policy: 'Ochrana osobných údajov', reopen: 'Nastavenie cookies', close: 'Zavrieť'
   };
-  let consent = { analytics: false, marketing: false };
-  let stored = null;
-  try {
-    const value = JSON.parse(localStorage.getItem(KEY));
-    if (value && value.version === 1 && typeof value.analytics === 'boolean' &&
-        typeof value.marketing === 'boolean' && Number.isFinite(value.time) &&
-        Date.now() - value.time >= 0 && Date.now() - value.time < MAX_AGE) stored = value;
-  } catch (_) { /* Storage refusal never prevents booking. */ }
-  if (stored) consent = stored;
+  if (adsEnabled) {
+    copy.text = en
+      ? 'With your permission, Google Analytics measures visits and bookings, Meta Pixel measures advertising and bookings, and Google Ads uses your visit to show you personalised MAXGYM ads on other sites and apps. You can book even if you refuse.'
+      : 'S vaším súhlasom Google Analytics meria návštevy a rezervácie, Meta Pixel vyhodnocuje reklamu a rezervácie a Google Ads využíva návštevu na zobrazovanie personalizovanej reklamy MAXGYM na iných weboch a v aplikáciách. Rezervovať môžete aj bez súhlasu.';
+    copy.googleAds = en ? 'Personalised ads (Google Ads)' : 'Personalizovaná reklama (Google Ads)';
+  }
+  // Separate from the original Meta/analytics decision, which SimplyBook also reads.
+  // The key version identifies this notice; an older "accept all" never opts in.
+  const adsChoice = choice => {
+    if (!adsEnabled || choice?.version !== 1 || typeof choice.analytics !== 'boolean' ||
+        typeof choice.marketing !== 'boolean') return false;
+    try {
+      const record = JSON.parse(localStorage.getItem(ADS_KEY));
+      return record?.granted === true && record.time === choice.time &&
+        record.destination === ADS && freshVisit(record.time, MAX_AGE);
+    } catch (_) { return false; }
+  };
+  let consent = { analytics: false, marketing: false, googleAds: false };
+  const readChoice = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(KEY));
+      if (value?.version === 1 && typeof value.analytics === 'boolean' &&
+          typeof value.marketing === 'boolean' && freshVisit(value.time, MAX_AGE)) return value;
+    } catch (_) {}
+    return null;
+  };
+  // An old grant must not return on a reload if storage became read-only.
+  const readBlocked = () => {
+    try { return sessionStorage.getItem(DENY_KEY) === '1'; } catch (_) { return false; }
+  };
+  const stored = readBlocked() ? null : readChoice();
+  if (stored) consent = { ...stored, googleAds: adsChoice(stored) };
 
   let gaStarted = false;
+  let googleStarted = false, adsStarted = false, adsGranted = false;
   let metaStarted = false;
   const countedPayments = new Set();
   const countedPurchases = new Set();
@@ -183,23 +212,55 @@
     element.id = id; element.async = true; element.src = src;
     document.head.append(element);
   };
-  const apply = () => {
+  // Only public top-level pages. Exclude payment returns, embedded pages, free
+  // text parameters and fragments. No URL/transaction identifiers in Ads config.
+  const adsPage = () => {
+    if (!adsEnabled || !consent.googleAds || window.top !== window) return '';
+    try {
+      const url = new URL(location.href);
+      if (url.origin !== 'https://maxgym.sk' || url.hash ||
+          !/^\/(?:en\/)?(?:(?:cennik|rezervacia|galeria|vybavenie|uzitocne-info)\/)?$/.test(url.pathname)) return '';
+      for (const [k,v] of url.searchParams) {
+        if (!/^(?:utm_(?:source|medium|campaign|content|term)|gclid|fbclid|gbraid|wbraid)$/.test(k) ||
+            !/^[a-zA-Z0-9._~-]{1,250}$/.test(v)) return '';
+      }
+      if (document.referrer && /(^|\.)(stripe\.com|simplybook\.it|simplybook\.me)$/i.test(new URL(document.referrer).hostname)) return '';
+      // Do not enrol future pages with first-party customer forms. The
+      // SimplyBook booking document remains isolated on its own origin.
+      if (document.querySelectorAll('form,textarea,input:not([type="checkbox"]),[contenteditable="true"]').length) return '';
+      return url.origin + url.pathname;
+    } catch (_) { return ''; }
+  };
+  const googlePermissions = grant => {
+    const ads = grant ? 'granted' : 'denied';
+    return { analytics_storage: consent.analytics ? 'granted' : 'denied',
+      ad_storage: ads, ad_user_data: ads, ad_personalization: ads };
+  };
+  const startGoogle = page => {
+    if (!consent.analytics && !page) return;
+    const first = !googleStarted;
+    if (first) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag('consent', 'default', googlePermissions(false));
+      googleStarted = true;
+    }
+    if (Boolean(page) !== adsGranted || (!first && consent.analytics && !gaStarted)) {
+      adsGranted = Boolean(page);
+      window.gtag('consent', 'update', googlePermissions(adsGranted));
+    }
+    if (first) {
+      window.gtag('js', new Date());
+      script('https://www.googletagmanager.com/gtag/js?id=' + (consent.analytics ? GA : ADS), 'maxgym-ga');
+    }
     if (consent.analytics && !gaStarted) {
       readSource();
       gaStarted = true;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-      window.gtag('consent', 'default', {
-        analytics_storage: 'granted', ad_storage: 'denied',
-        ad_user_data: 'denied', ad_personalization: 'denied'
-      });
-      window.gtag('js', new Date());
       window.gtag('config', GA, {
         page_location: cleanLocation(), page_referrer: document.referrer.split('?')[0].split('#')[0],
         linker: { domains: ['maxgymbratislava.simplybook.it'] },
         allow_google_signals: false, allow_ad_personalization_signals: false
       });
-      script('https://www.googletagmanager.com/gtag/js?id=' + GA, 'maxgym-ga');
       window.gtag('get', GA, 'client_id', value => {
         if (typeof value === 'string' && /^\d+\.\d+$/.test(value)) gaClient = value;
         sendContext();
@@ -209,6 +270,17 @@
         sendContext();
       });
     }
+    if (page && !adsStarted) {
+      adsStarted = true;
+      window.gtag('config', ADS, {
+        groups: 'maxgymads', page_location: page, page_referrer: '',
+        allow_enhanced_conversions: false, allow_ad_personalization_signals: true
+      });
+    }
+  };
+  const apply = () => {
+    // A blocked tag must never prevent the other consent choices or booking.
+    try { startGoogle(adsPage()); } catch (_) { /* Optional measurement unavailable. */ }
     if (consent.marketing && !metaStarted) {
       metaStarted = true;
       if (!window.fbq) {
@@ -241,7 +313,7 @@
           !countedPayments.has('diagnostic-v9')) {
         countedPayments.add('diagnostic-v9');
         if (consent.analytics && gaStarted) window.gtag('event', 'maxgym_measurement_check',
-          {measurement_version: 9, test_kind: 'non_purchase', ...attribution()});
+          {send_to: GA, measurement_version: 9, test_kind: 'non_purchase', ...attribution()});
         if (consent.marketing && metaStarted) window.fbq('trackCustom', 'MAXGYMMeasurementCheck',
           {measurement_version: 9, test_kind: 'non_purchase'});
       }
@@ -269,7 +341,7 @@
     }, event.origin);
     const transaction = typeof message.invoiceNumber === 'string' &&
       /^[a-z0-9_-]{1,80}$/i.test(message.invoiceNumber) ? message.invoiceNumber : 'SB-' + reference;
-    const payload = { booking_provider: 'simplybook', transaction_id: transaction,
+    const payload = { send_to: GA, booking_provider: 'simplybook', transaction_id: transaction,
       invoice_id: reference, page_location: cleanLocation(), ...attribution() };
     const mark = channel => {
       const key = channel + '-' + reference;
@@ -312,15 +384,26 @@
         if (key && key.startsWith('maxgym-paid-v2-')) localStorage.removeItem(key);
       }
     } catch (_) {}
+    clearCookies(/^(_ga(?:_|$)|_gid$|_gat|_fbp$|_fbc$)/);
+  };
+  const clearCookies = pattern => {
     document.cookie.split(';').forEach(part => {
       const name = part.split('=')[0].trim();
-      if (!/^(_ga(?:_|$)|_gid$|_gat|_fbp$|_fbc$)/.test(name)) return;
+      if (!pattern.test(name)) return;
       ['', location.hostname, '.' + location.hostname, '.maxgym.sk'].forEach(domain => {
         document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax' + (domain ? '; domain=' + domain : '');
       });
     });
   };
 
+  const withdrawAds = () => {
+    consent.googleAds = false;
+    if (adsGranted) {
+      try { window.gtag('consent', 'update', googlePermissions(false)); } catch (_) {}
+    }
+    adsStarted = adsGranted = false;
+    try { clearCookies(/^_gcl_[a-zA-Z0-9_]+$/); } catch (_) {}
+  };
   const panel = document.createElement('section');
   panel.className = 'mg-consent'; panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'mg-consent-title');
@@ -336,18 +419,48 @@
   };
   const analytics = checkbox('analytics', copy.analytics);
   const marketing = checkbox('marketing', copy.marketing);
+  const googleAds = adsEnabled ? checkbox('googleAds', copy.googleAds) : null;
   const notice = document.createElement('p'); notice.textContent = copy.necessary; choices.append(notice);
   const buttons = document.createElement('div'); buttons.className = 'mg-consent-actions';
   const button = (label, action) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
     b.addEventListener('click', action); buttons.append(b); return b;
   };
-  const persist = (a, m) => {
+  const persist = (a, m, g = false) => {
     if (!m || (consent.analytics && !a)) { try { window.dispatchEvent(new Event('mg-capi-revoke')); } catch {} }
     const revoked = (consent.analytics && !a) || (consent.marketing && !m);
-    consent = { version: 1, analytics: a, marketing: m, time: Date.now() };
-    try { localStorage.setItem(KEY, JSON.stringify(consent)); } catch (_) {}
+    const wasGranted = consent.googleAds || consent.analytics || consent.marketing;
+    const choice = { version: 1, analytics: a, marketing: m, time: Date.now() };
+    consent = { ...choice, googleAds: false };
+    if (adsEnabled) { try { localStorage.removeItem(ADS_KEY); } catch (_) {} }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(choice));
+      if (adsEnabled && g === true) {
+        localStorage.setItem(ADS_KEY, JSON.stringify({granted: true, time: choice.time, destination: ADS}));
+        consent.googleAds = adsChoice(choice) && adsChoice(JSON.parse(localStorage.getItem(KEY)));
+      }
+    } catch (_) { /* No Ads if a separate decision could not be stored. */ }
+    const saved = readChoice();
+    const saveFailed = saved?.time !== choice.time || saved.analytics !== a || saved.marketing !== m ||
+      (adsEnabled && adsChoice(saved) !== g);
+    if (saveFailed && wasGranted) {
+      try { sessionStorage.setItem(DENY_KEY, '1'); } catch (_) {}
+      consent.googleAds = false;
+    } else if (!saveFailed) {
+      try { sessionStorage.removeItem(DENY_KEY); } catch (_) {}
+    }
+    if (adsEnabled && !consent.googleAds) withdrawAds();
     panel.hidden = true;
+    if (saveFailed && wasGranted) {
+      // Keep booking usable, but warn instead of silently restoring the old grant.
+      if (window.fbq && !m) window.fbq('consent', 'revoke');
+      if (googleStarted) window.gtag('consent', 'update', googlePermissions(false));
+      if (revoked) clearMeasurementCookies();
+      reopen.textContent = en ? 'Settings not saved. Clear site data.' : 'Voľba sa neuložila. Vymažte údaje webu.';
+      reopen.setAttribute('aria-live','polite');
+      return;
+    }
+    reopen.textContent = copy.reopen;
     if (revoked) {
       if (window.fbq) window.fbq('consent', 'revoke');
       clearMeasurementCookies();
@@ -358,20 +471,48 @@
     sendContext();
   };
   button(copy.reject, () => persist(false, false));
-  button(copy.accept, () => persist(true, true));
+  button(copy.accept, () => persist(true, true, true));
   const settings = button(copy.settings, () => {
     choices.hidden = false; save.hidden = false; settings.hidden = true; analytics.focus();
   });
-  const save = button(copy.save, () => persist(analytics.checked, marketing.checked)); save.hidden = true;
+  const save = button(copy.save, () => persist(analytics.checked, marketing.checked, googleAds?.checked)); save.hidden = true;
   panel.append(title, text, policy, choices, buttons);
   const reopen = document.createElement('button'); reopen.type = 'button';
   reopen.className = 'mg-consent-reopen'; reopen.textContent = copy.reopen;
   reopen.addEventListener('click', () => {
     analytics.checked = consent.analytics; marketing.checked = consent.marketing;
+    if (googleAds) googleAds.checked = consent.googleAds;
     panel.hidden = false; choices.hidden = false; save.hidden = false; settings.hidden = true;
     analytics.focus();
   });
   document.body.append(panel, reopen);
+  if (adsEnabled) {
+    const syncWithdrawal = () => {
+      const choice = readBlocked() ? null : readChoice();
+      // Other tabs may withdraw, never grant permission in this document.
+      if (consent.analytics && !choice?.analytics) {
+        consent.analytics = analytics.checked = false;
+        sourceContext = gaClient = gaSession = null;
+        try { sessionStorage.removeItem(VISIT_KEY); } catch (_) {}
+        if (googleStarted) window.gtag('consent', 'update', googlePermissions(adsGranted && adsChoice(choice)));
+        gaStarted = false;
+      }
+      if (consent.marketing && !choice?.marketing) {
+        consent.marketing = marketing.checked = false;
+        if (window.fbq) window.fbq('consent', 'revoke');
+        metaStarted = false;
+      }
+      if (!adsChoice(choice)) {
+        googleAds.checked = false;
+        withdrawAds();
+      }
+    };
+    if (!consent.googleAds) withdrawAds();
+    window.addEventListener('pageshow', event => { if (event.persisted) syncWithdrawal(); });
+    window.addEventListener('storage', event => {
+      if (event.key === ADS_KEY || event.key === KEY || event.key === null) syncWithdrawal();
+    });
+  }
   if (!stored) clearMeasurementCookies();
   apply();
   // A restored tab must not reissue an old tagged checkout link.
