@@ -112,62 +112,84 @@
 })();
 
 
-;// Append to the first-party privacy script and the consent bridge only. No blocking requests.
+;// Optional, non-blocking booking reconciliation. V2, no changes to payment or Pixel.
 (() => {
   'use strict';
   if (location.origin !== 'https://maxgym.sk' || window.mgBinding1) return;
   window.mgBinding1 = true;
+  const live = false; // no browser IDs sent by the control build
   const key = 'maxgym-capi-cancel-v1', consentKey = 'maxgym-consent-v1';
   const read = k => {try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
   const post = data => fetch('https://meranie.maxgym.sk/?op=bind', {mode:'cors',
     method:'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
     redirect:'error', keepalive:true, headers:{'Content-Type':'application/json'},
     body:JSON.stringify(data)
-  }).catch(()=>{});
+  });
   const revoke = () => {
     try {
       const t=read(key);
       if (!t || !/^[a-f0-9]{64}$/.test(t.id)) return;
-      if (Date.now() - t.time < 10800000) post({action:'revoke',cancel:t.id});
+      if (Date.now() - t.time < 10800000) post({action:'revoke',cancel:t.id}).catch(()=>{});
       localStorage.removeItem(key);
     } catch {}
   };
   window.addEventListener('mg-capi-revoke',revoke);
-  window.addEventListener('storage',e=>{if(e.key===consentKey && !read(consentKey)?.marketing)revoke();});
+  window.addEventListener('storage',e=>{if((e.key===consentKey||e.key===null)&&!read(consentKey)?.marketing)revoke();});
   const tag = name => (document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))||'').slice(name.length+1);
-  function source(c,now){
+  function source(c){
     if(c.analytics!==true)return null;
     const s=visitForBinding();
     if(!s||s.basis!=='paid_visit'||!s.campaign||!freshVisit(s.time)||
        s.medium!=='paid_social'||!['ig','fb','instagram','facebook'].includes(s.source))return null;
     if(/^[1-9]\d{9,19}$/.test(s.content))return s.content;
-    if(s.campaign==='maxgym_ako_sparing_20261216'&&s.content==='ako_to_funguje')return '52635903166045';
-    return null;
+    const ids = new Map([
+      ['maxgym_ako_sparing_20261216/ako_to_funguje','52635903166045'],
+      ['maxgym_navstevnost_20261216/ako_vznikol','52637035790445'],
+      ['maxgym_navstevnost_20261216/vojdes_37b','52637036460045'],
+      ['maxgym_rezervacie_20261216/2_sukromne_posilnovne','52637035189245']
+    ]);
+    if(s.campaign.includes('/')||typeof s.content!=='string'||s.content.includes('/'))return null;
+    return ids.get(s.campaign+'/'+s.content) || null;
   }
   const done=new Set();
   window.addEventListener('message', e=>{
     try {
-      if(e.origin!=='https://maxgymbratislava.simplybook.it'||!e.source||e.data?.event!=='mgPreInvoice1')return;
+      const p=e.data;
+      if(e.origin!=='https://maxgymbratislava.simplybook.it'||!e.source||!p)return;
       const embedded=window.parent===window;
       if(embedded ? e.source!==document.querySelector('#maxgym-booking iframe')?.contentWindow :
         (e.source!==window.parent || location.pathname!=='/meranie-potvrdenia/'))return;
-      const c=read(consentKey),now=Date.now();
-      if(c?.version!==1||c.marketing!==true||!Number.isFinite(c.time)||c.time>now||now-c.time>=180*86400000)return;
-      const {ref,invoice,digest,currency,cents}=e.data;
-      if(!/^[a-f0-9]{64}$/.test(digest)||!/^[1-9]\d{0,15}$/.test(ref)||!/^SI-\d{8,18}$/.test(invoice)||
-         currency!=='EUR'||!Number.isInteger(cents)||cents<1||cents>100000||done.has(ref))return;
-      const fbc=tag('_fbc'),fbp=tag('_fbp');
-      if(!/^fb\.\d{1,2}\.\d{10,16}\.\d{1,40}$/.test(fbp)&&!/^fb\.\d{1,2}\.\d{10,16}\.[A-Za-z0-9_-]{1,500}$/.test(fbc))return;
+      const paid=p.event===(embedded?'maxgymPaymentAccepted':'maxgymStandalonePaid');
+      const proof=p.event==='mgPaidInvoice2';
+      if(!paid&&!proof&&p.event!=='mgPreInvoice1')return;
+      if(paid&&((!embedded&&p.status!=='paid')||!/^stripe([_-][a-z0-9_-]+)?$/i.test(p.processor)||
+          typeof p.amount!=='number'||!Number.isFinite(p.amount)||Math.abs(100*p.amount-Math.round(100*p.amount))>0.0001))return;
+      if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('maxgym-withdrawn-v1')==='1')return;
+      const now=Date.now(),c=read(consentKey);
+      if(c?.version!==1||c.marketing!==true||typeof c.analytics!=='boolean'||!Number.isFinite(c.time)||c.time>now||now-c.time>=180*86400000)return;
+      const ref=paid?p.reference:p.ref,invoice=paid?p.invoiceNumber:p.invoice;
+      const cents=paid?Math.round(p.amount*100):p.cents;
+      if(typeof ref!=='string'||typeof invoice!=='string'||!/^[1-9]\d{0,15}$/.test(ref)||!/^SI-\d{8,18}$/.test(invoice)||
+         p.currency!=='EUR'||!Number.isInteger(cents)||cents<1||cents>100000||
+         (!paid&&(typeof p.digest!=='string'||!/^[a-f0-9]{64}$/.test(p.digest))))return;
+      const action=paid?'confirm':proof?'proof':'reserve',id=action+':'+ref;
+      if(done.has(id))return;
+      const fbc=tag('_fbc'),fbp=tag('_fbp'),ids={};
+      if(/^fb\.\d{1,2}\.\d{10,16}\.\d{1,40}$/.test(fbp))ids.fbp=fbp;
+      if(/^fb\.\d{1,2}\.\d{10,16}\.[A-Za-z0-9_-]{1,500}$/.test(fbc))ids.fbc=fbc;
+      const matchable=!!(ids.fbp||ids.fbc);
+      if(!matchable&&!paid)return;
       let t=read(key);
       if(!t||!/^[a-f0-9]{64}$/.test(t.id)||!Number.isFinite(t.time)||now-t.time>=10800000||now<t.time){
         t={id:Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')};
       }
       t.time=now;localStorage.setItem(key,JSON.stringify(t));
-      done.add(ref);
-      post({action:'reserve',ref,invoice,digest,currency,cents,matchable:true,
-        marketing:true,analytics:c.analytics===true,version:1,issued:Math.floor(now/1000),
-        consented:Math.floor(c.time/1000),ad:source(c,now),cancel:t.id});
-    }catch{}
+      const data={action,ref,invoice,currency:'EUR',cents,matchable,marketing:true,analytics:c.analytics===true,
+        version:2,issued:Math.floor(now/1000),consented:Math.floor(c.time/1000),ad:source(c),cancel:t.id};
+      if(!paid){data.digest=p.digest;if(live&&c.serverMeta===true)Object.assign(data,ids);}
+      done.add(id);
+      post(data).catch(()=>{});
+    } catch {}
   });
 })();
 })();
