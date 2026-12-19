@@ -579,7 +579,9 @@
       const paid=p.event===(embedded?'maxgymPaymentAccepted':'maxgymStandalonePaid');
       const proof=p.event==='mgPaidInvoice2';
       if(!paid&&!proof&&p.event!=='mgPreInvoice1')return;
-      if(paid&&((!embedded&&p.status!=='paid')||!/^stripe([_-][a-z0-9_-]+)?$/i.test(p.processor)||
+      // The display label in SimplyBook can vary. Only the server verifies the signed Stripe receipt.
+      if(paid&&((!embedded&&p.status!=='paid')||typeof p.processor!=='string'||!/^[a-z0-9_-]{1,60}$/i.test(p.processor)||
+          /^(delay|pay_later|paylater|cash|manual|free|onsite|offline)$/i.test(p.processor)||
           typeof p.amount!=='number'||!Number.isFinite(p.amount)||Math.abs(100*p.amount-Math.round(100*p.amount))>0.0001))return;
       if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('maxgym-withdrawn-v1')==='1')return;
       const now=Date.now(),c=read(consentKey);
