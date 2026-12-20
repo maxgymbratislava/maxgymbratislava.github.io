@@ -1,0 +1,68 @@
+/* Only the four how-to steps. The art uses a single sheet; captions are live text. */
+.steps.mg-guide {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  --icon-h: 142px;
+  --art: url("/assets/img/maxgym-steps-v1.png");
+}
+.mg-guide .step {
+  min-width: 0;
+  padding: 4px 18px 8px;
+  text-align: center;
+  border-radius: 0;
+}
+.mg-guide .step + .step { border-left: 1px solid #393431; }
+.mg-guide .body { padding: 0; }
+.mg-guide .step h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .45em;
+  margin: 20px 0 10px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: .025em;
+  font-size: 1.13rem;
+}
+.mg-guide .step h3 span { color: #ff454b; font-variant-numeric: tabular-nums; }
+.mg-guide .step p { color: #c8c0bd; line-height: 1.62; text-wrap: pretty; }
+.mg-guide .step-icon {
+  display: block;
+  height: var(--icon-h);
+  margin-inline: auto;
+  background-color: var(--card);
+  background-image: var(--art);
+  background-repeat: no-repeat;
+  background-size: auto 160.4%;
+  background-position: var(--x) 38.41%;
+  background-blend-mode: lighten;
+}
+.mg-guide .booking { width: calc(.76 * var(--icon-h)); --x: 6.07%; }
+.mg-guide .arrival { width: calc(.82 * var(--icon-h)); --x: 34.95%; }
+.mg-guide .workout { width: calc(.90 * var(--icon-h)); --x: 65.78%; }
+.mg-guide .leaving { width: calc(.80 * var(--icon-h)); --x: 97.31%; }
+@media (max-width: 1000px) {
+  .steps.mg-guide { grid-template-columns: repeat(2, minmax(0,1fr)); --icon-h: 118px; }
+  .mg-guide .step:nth-child(odd) { border-left: 0; }
+  .mg-guide .step { padding: 20px; }
+  .mg-guide .step:nth-child(n+3) { border-top: 1px solid #393431; padding-top: 30px; }
+}
+@media (max-width: 599px) {
+  .mg-how { padding-block: 36px; }
+  .mg-how .section-title { font-size: clamp(1.25rem,6.2vw,1.8rem); margin-bottom: 5px; }
+  .steps.mg-guide { grid-template-columns: minmax(0,1fr); --icon-h: clamp(60px,19vw,84px); }
+  .mg-guide .step, .mg-guide .step:nth-child(n+2) {
+    display: grid;
+    grid-template-columns: var(--icon-h) minmax(0,1fr);
+    gap: 16px;
+    padding: 21px 0;
+    text-align: left;
+    align-items: center;
+    border-left: 0;
+  }
+  .mg-guide .step + .step { border-top: 1px solid #393431; }
+  .mg-guide .step h3 { margin: 0 0 6px; justify-content: flex-start; font-size: 1rem; }
+  .mg-guide .step p { font-size: .875rem; line-height: 1.5; }
+  .mg-guide .step:last-child { padding-bottom: 0; }
+}
