@@ -1,0 +1,96 @@
+/* Loaded by the two reservation pages only, media="(max-width: 820px)".
+   The same five booking links are available without this stylesheet or the SDK. */
+.mg-book + footer .footer-grid { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+.nav .logo-text, .nav ul .lang, .mg-book [data-wide] { display: none; }
+.nav { min-height: 59px; padding: 5px 6px 5px 16px; }
+.nav .mg-logo, .nav .mg-lang { display: flex; align-items: center; min-height: 44px; }
+.nav .mg-logo { min-width: 0; margin-right: auto; }
+.nav .mg-logo img { width: min(176px, 52vw); height: auto; }
+.nav .mg-lang { justify-content: center; min-width: 44px; color: #fff; font-size: .75rem; font-weight: 500; }
+.nav ul.open { max-height: calc(100dvh - 60px); overflow: auto; }
+.mg-book {
+  --ink: #171718; --muted: #60656b; --action: #bc0816; --edge: 1px solid #ddd;
+  background: #f4f4f4; color: var(--ink); padding: 15px 0 32px;
+}
+.mg-book > .container { max-width: 560px; padding: 0 16px; }
+.mg-head, .mg-card, .mg-package, .mg-details { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.mg-book a, #mg-rules, #mg-fees { scroll-margin-block: 74px; }
+.mg-book a:focus-visible { outline: 3px solid #165ecc; outline-offset: 2px; }
+.mg-head h1 { font-size: 1.375rem; font-weight: 700; }
+.mg-head > p { font-size: .75rem; font-weight: 500; color: var(--muted); margin: 5px 0 20px; }
+.mg-info, .mg-pack .btn, .mg-how, #mg-rules {
+  display: block; background: white; border: var(--edge); border-radius: 11px;
+  padding: 9px 11px; color: var(--ink); text-decoration: none; font-size: .75rem;
+}
+.mg-info { border-left: 4px solid var(--action); position: relative; font-weight: 500; margin-bottom: 14px; }
+.mg-info strong, .mg-package strong, .mg-how strong { display: block; font-size: .9375rem; color: var(--ink); margin-bottom: 3px; }
+.mg-info small { display: block; font-size: .6875rem; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.mg-info small span { margin-left: 3px; font-size: 1.1em; }
+.mg-book .booking-choices { margin: 0 0 16px; container-type: inline-size; }
+.booking-choices ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin: 0;
+  reading-flow: grid-columns;
+}
+.booking-choices li {
+  background: white; padding-inline: 9px; border: var(--edge);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.mg-solo { grid-column: 1; }
+.mg-pro { grid-column: 2; }
+.booking-choices .mg-first { grid-row: 1; border-radius: 11px 11px 0 0; border-bottom: 0; padding-top: 6px; }
+.booking-choices .mg-more { grid-row: 2; border-radius: 0 0 11px 11px; border-top: 0; padding-block: 10px 11px; }
+.mg-card { margin: 0 -3px; font-size: .6875rem; color: #333; }
+.mg-card > :not(picture) { padding-inline: 5px; }
+.mg-card picture { display: block; background: #ededed; border-radius: 8px; }
+.mg-card img { width: 100%; aspect-ratio: 159 / 109; object-fit: cover; border-radius: inherit; }
+.booking-choices .mg-card h2 { color: var(--ink); font-size: 1.5rem; font-weight: 700; margin: 8px 0 12px; }
+.mg-card small { display: block; font-size: .625rem; color: var(--muted); margin-bottom: 2px; }
+.mg-card p { font-weight: 500; }
+.mg-card p + p { font-weight: 400; margin: 4px 0; color: var(--muted); }
+.mg-card strong { display: block; margin-bottom: 5px; color: var(--ink); }
+.mg-gym { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.booking-choices li a {
+  margin-top: auto; min-height: 44px; flex-wrap: wrap; padding: 6px 9px; gap: 2px 6px;
+  font-size: .75rem; line-height: 1.3; border-radius: 8px; color: white;
+  border: 1px solid var(--action); background: var(--action);
+}
+.booking-choices a strong { font-weight: 500; }
+.booking-choices a > span { font-size: .9375rem; font-weight: 700; }
+.booking-choices .mg-more a { margin-top: 0; flex: 1; color: var(--ink); background: #f7f7f7; border-color: #ccc; }
+.booking-choices li a:is(:hover, :focus-visible) { background: #890611; color: white; }
+.mg-book .mg-pack { margin: 0 0 14px !important; }
+.mg-pack .btn { margin: 0; font-weight: 400; color: var(--muted); letter-spacing: normal; }
+.mg-package b { display: block; margin-top: 6px; color: var(--action); font-size: .8125rem; }
+.mg-package b span { margin-left: 4px; }
+.mg-how { color: var(--muted); }
+.mg-how strong { font-size: .875rem; }
+.mg-info:hover, .mg-pack .btn:hover, .mg-how:hover { border-color: var(--action); background: white; }
+.mg-details > p { color: var(--muted); margin: 16px 0; font-size: .75rem; font-weight: 500; }
+#mg-rules { font-size: .875rem; padding: 16px; margin-bottom: 20px; }
+#mg-rules h2 { font-size: 1rem; font-weight: 700; }
+#mg-rules h2:not(:first-child) { margin-top: 18px; }
+#mg-rules p { margin-top: 8px; }
+#mg-rules a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; color: var(--action); }
+@media (max-width: 365px) {
+  .mg-book > .container { padding: 0 9px; }
+  .booking-choices ul { column-gap: 8px; }
+  .booking-choices li { padding-inline: 6px; }
+  .booking-choices li a { padding-inline: 6px; }
+  .mg-card { margin-inline: 0; }
+  .mg-card > :not(picture) { padding-inline: 2px; }
+}
+@media (max-height: 670px) {
+  .mg-book { padding-top: 8px; }
+  .mg-head > p { margin: 1px 0 8px; }
+  .mg-info { margin-bottom: 8px; padding-block: 5px; }
+  .mg-card img { max-height: 14vh; }
+  .booking-choices .mg-card h2 { margin: 4px 0; }
+}
+@container (max-width: 18rem) {
+  .booking-choices ul { grid-template-columns: minmax(0, 1fr); }
+  .mg-pro, .mg-solo { grid-column: 1; }
+  .booking-choices .mg-pro.mg-first { grid-row: 3; margin-top: 14px; }
+  .booking-choices .mg-pro.mg-more { grid-row: 4; }
+}
+}
