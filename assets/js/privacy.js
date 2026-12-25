@@ -163,9 +163,13 @@
     return {fbc: /^fb\.\d+\.\d{10,16}\.[a-z0-9_-]{1,500}$/i.test(fbc) ? fbc : '',
       fbp: /^fb\.\d+\.\d{10,16}\.\d{1,40}$/.test(fbp) ? fbp : ''};
   };
-  const originalBookingLinks = new WeakMap();
+  // Context goes only to the embedded widget. Never write booking URLs.
+  let handover = 0;
   const sendContext = () => {
     if (!consent.analytics && !consent.marketing) return;
+    const saved = readBlocked() ? null : readChoice();
+    if (!saved || saved.time !== consent.time || (consent.analytics && !saved.analytics) ||
+        (consent.marketing && !saved.marketing)) return;
     const sourceContext = currentVisit();
     const frame = document.querySelector('#maxgym-booking iframe');
     if (frame) frame.contentWindow.postMessage({ event: 'maxgymMeasurementContext',
@@ -173,29 +177,6 @@
       client: consent.analytics ? gaClient : undefined, session: consent.analytics ? gaSession : undefined,
       consent: {version: 1, analytics: consent.analytics, marketing: consent.marketing,
         time: consent.time, issued: Date.now()}, issued: Date.now() }, 'https://maxgymbratislava.simplybook.it');
-    if (consent.analytics && document.querySelectorAll) document.querySelectorAll('a[href]').forEach(link => {
-      try {
-        const url = new URL(originalBookingLinks.get(link) || link.href);
-        if (url.origin !== 'https://maxgymbratislava.simplybook.it') return;
-        originalBookingLinks.set(link,url.href);
-        if (!sourceContext) { link.href=url.href; return; }
-        for (const key of ['source', 'medium', 'campaign', 'content']) {
-          if (sourceContext[key]) url.searchParams.set('utm_' + key, sourceContext[key]);
-        }
-        // SimplyBook's path router drops ordinary UTM/_gl parameters. Its official
-        // host_url parameter is sticky, so preserve the consented source there too.
-        // No names, payment tokens or consent grants are transported in this URL.
-        const host = new URL(location.href); host.search = ""; host.hash = "";
-        for (const key of ['source', 'medium', 'campaign', 'content']) {
-          if (sourceContext[key]) host.searchParams.set('utm_' + key, sourceContext[key]);
-        }
-        if (/^\d+\.\d+$/.test(gaClient || '')) host.searchParams.set('mg_client', gaClient);
-        if (/^\d{1,16}$/.test(gaSession || '')) host.searchParams.set('mg_session', gaSession);
-        host.searchParams.set('mg_issued', String(sourceContext.time));
-        url.searchParams.set('host_url', host.href);
-        link.href = url.href;
-      } catch (_) {}
-    });
   };
   const cleanLocation = () => {
     const url = new URL(location.href);
@@ -261,11 +242,14 @@
         linker: { domains: ['maxgymbratislava.simplybook.it'] },
         allow_google_signals: false, allow_ad_personalization_signals: false
       });
+      const request = ++handover;
       window.gtag('get', GA, 'client_id', value => {
+        if (!consent.analytics || !gaStarted || request !== handover) return;
         if (typeof value === 'string' && /^\d+\.\d+$/.test(value)) gaClient = value;
         sendContext();
       });
       window.gtag('get', GA, 'session_id', value => {
+        if (!consent.analytics || !gaStarted || request !== handover) return;
         if (/^\d{1,16}$/.test(String(value))) gaSession = String(value);
         sendContext();
       });
@@ -451,6 +435,10 @@
     }
     if (adsEnabled && !consent.googleAds) withdrawAds();
     panel.hidden = true;
+    if (revoked && !consent.analytics) {
+      ++handover;
+      gaClient = gaSession = null;
+    }
     if (saveFailed && wasGranted) {
       // Keep booking usable, but warn instead of silently restoring the old grant.
       if (window.fbq && !m) window.fbq('consent', 'revoke');
@@ -515,16 +503,13 @@
   }
   if (!stored) clearMeasurementCookies();
   apply();
-  // A restored tab must not reissue an old tagged checkout link.
+  // Recheck the stored decision before handing context to a restored widget.
   window.addEventListener('pageshow', event => { if (event.persisted && consent.analytics) sendContext(); });
   window.addEventListener('storage', event => {
     if (event.key !== KEY) return;
     try { if (JSON.parse(event.newValue)?.analytics === true) return; } catch (_) {}
     sourceContext = null;
     try { sessionStorage.removeItem(VISIT_KEY); } catch (_) {}
-    if (document.querySelectorAll) document.querySelectorAll('a[href]').forEach(link => {
-      if (originalBookingLinks.has(link)) link.href = originalBookingLinks.get(link);
-    });
   });
 })();
 
