@@ -1,0 +1,94 @@
+/* Homepage only. The profile is an ordinary link; nothing loads from Google here. */
+.mg-reviews {
+  padding: 0 0 clamp(2.5rem, 5vw, 4.375rem);
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+.mg-reviews .mg-panel {
+  background: #fff;
+  color: #141414;
+  border: 2px solid #bc0816;
+  border-radius: 9px;
+  padding: clamp(.875rem, 2.4vw, 1.75rem);
+  padding-bottom: .625rem;
+  line-height: 1.45;
+}
+.mg-reviews .mg-kicker {
+  color: #a80714;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .05rem;
+  text-transform: uppercase;
+}
+.mg-reviews h2 {
+  margin: .25rem 0 .4rem;
+  font-size: clamp(1.1875rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+}
+.mg-reviews .mg-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+  font-size: 1rem;
+}
+.mg-reviews .mg-stars {
+  color: #986706;
+  font: 1.3125rem/1.35 Arial, sans-serif;
+  letter-spacing: .03em;
+}
+.mg-reviews small, .mg-reviews figcaption {
+  font-size: .8125rem;
+  color: #53565b;
+}
+.mg-reviews .mg-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .625rem;
+  margin: .875rem 0 .375rem;
+}
+.mg-reviews figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .45rem;
+  border-radius: 7px;
+  border: 1px solid #ddd;
+  background: #f6f7f8;
+  padding: clamp(.625rem, 1.3vw, 1.125rem);
+}
+.mg-reviews blockquote {
+  font-size: clamp(.875rem, 1.3vw, 1rem);
+  font-weight: 700;
+}
+.mg-reviews a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: .375rem;
+  color: #9e0915;
+  font-size: .875rem;
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+.mg-reviews a:hover { color: #72040c; }
+.mg-reviews a:focus-visible { outline: 3px solid #9e0915; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .mg-reviews .container { padding-inline: 10px; }
+}
+.mg-reviews .mg-direct {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  padding: clamp(.625rem, 1.3vw, 1.125rem);
+  gap: .25rem;
+  background: #f6f7f8;
+  text-decoration: none;
+}
+.mg-reviews .mg-direct:hover { border-color: #9e0915; background: #fff7f7; }
+.mg-reviews .mg-number { color: #242424; font-size: .8125rem; }
+.mg-reviews .mg-direct > span:last-child { text-decoration: underline; }
