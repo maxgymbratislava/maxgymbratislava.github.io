@@ -32,9 +32,9 @@
         hide_past_days: '0',
         timeline_show_end_time: '0',
         timeline_modern_display: 'as_slots',
-        sb_base_color: '#836055',
+        sb_base_color: '#BE0B18',
         display_item_mode: 'block',
-        booking_nav_bg_color: '#836055',
+        booking_nav_bg_color: '#0A0908',
         body_bg_color: '#F7F7F7',
         sb_logo_image: '',
         sb_logo_image_mode: 'company-logo-and-name',
@@ -42,15 +42,15 @@
         sb_background_image_mode: 'cover',
         sb_background_image_position: 'center',
         sb_review_image: '',
-        dark_font_color: '#443936',
+        dark_font_color: '#171718',
         light_font_color: '#FFFFFF',
-        btn_color_1: '#A1776A',
+        btn_color_1: '#BC0816',
         main_page_mode: 'default',
         sb_company_label_color: '#FFFFFF',
         hide_img_mode: 1,
         show_sidebar: '1',
         sb_busy: '#c7b3b3',
-        sb_available: '#e2eaec'
+        sb_available: '#60656b'
       }
     });
     revealWhenSized();
