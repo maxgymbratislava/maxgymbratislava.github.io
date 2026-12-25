@@ -60,12 +60,14 @@
 .booking-choices .mg-more a { margin-top: 0; flex: 1; color: var(--ink); background: #f7f7f7; border-color: #ccc; }
 .booking-choices li a:is(:hover, :focus-visible) { background: #890611; color: white; }
 .mg-book .mg-pack { margin: 0 0 14px !important; }
-.mg-pack .btn { margin: 0; font-weight: 400; color: var(--muted); letter-spacing: normal; }
-.mg-package b { display: block; margin-top: 6px; color: var(--action); font-size: .8125rem; }
+.mg-pack .btn { margin: 0; font-weight: 400; color: white; letter-spacing: normal; background: var(--action); border-color: var(--action); }
+.mg-pack .btn:is(:hover, :focus-visible) { background: #890611; }
+.mg-package strong { color: inherit; }
+.mg-package b { display: block; margin-top: 6px; font-size: .8125rem; }
 .mg-package b span { margin-left: 4px; }
 .mg-how { color: var(--muted); }
 .mg-how strong { font-size: .875rem; }
-.mg-info:hover, .mg-pack .btn:hover, .mg-how:hover { border-color: var(--action); background: white; }
+.mg-info:hover, .mg-how:hover { border-color: var(--action); background: white; }
 .mg-details > p { color: var(--muted); margin: 16px 0; font-size: .75rem; font-weight: 500; }
 #mg-rules { font-size: .875rem; padding: 16px; margin-bottom: 20px; }
 #mg-rules h2 { font-size: 1rem; font-weight: 700; }
