@@ -16,11 +16,10 @@
     observer.disconnect();
   };
   const observer = new MutationObserver(revealWhenSized);
-  observer.observe(container, { childList: true, subtree: true, attributes: true,
-    attributeFilter: ['height', 'style'] });
 
   const mount = () => {
-    if (typeof SimplybookWidget !== 'function') return;
+    observer.observe(container, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['height', 'style'] });
     new SimplybookWidget({
       container_id: container.id,
       widget_type: 'iframe',
@@ -55,7 +54,33 @@
     });
     revealWhenSized();
   };
-  // Do not block the rest of the site's deferred scripts on the third-party CDN.
-  if (typeof SimplybookWidget === 'function') mount();
-  else document.getElementById('simplybook-sdk')?.addEventListener('load', mount, { once: true });
+  // Match the site's mobile navigation, including low, wide touch phones.
+  const mobile = window.matchMedia(
+    '(max-width: 820px), (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 500px)'
+  );
+  // Only the SDK can finish a return from an earlier embedded checkout.
+  // Leave its existing callback untouched, even if the screen is now narrow.
+  const returning = Boolean(new URL(location.href).searchParams.get('sbwc'));
+  let started = false;
+  const update = () => {
+    // Keep an existing desktop session intact across resizes. Never reload the frame.
+    container.hidden = mobile.matches && !returning;
+    if (container.hidden) return;
+    if (started) return revealWhenSized();
+    if (typeof SimplybookWidget === 'function') {
+      started = true;
+      try { mount(); } catch { observer.disconnect(); }
+      return;
+    }
+    if (document.getElementById('simplybook-sdk')) return;
+    const sdk = document.createElement('script');
+    sdk.id = 'simplybook-sdk';
+    sdk.async = true;
+    sdk.src = 'https://simplybook.me/v2/widget/widget.js';
+    sdk.addEventListener('load', update, { once: true });
+    document.head.append(sdk);
+  };
+  if (mobile.addEventListener) mobile.addEventListener('change', update);
+  else mobile.addListener(update);
+  update();
 })();
