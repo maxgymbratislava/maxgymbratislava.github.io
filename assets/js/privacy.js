@@ -503,6 +503,48 @@
   }
   if (!stored) clearMeasurementCookies();
   apply();
+  // Optional booking-link analytics. A click is intent, not a reservation or payment.
+  // Do not delay, alter or cancel link navigation, and do not send link parameters.
+  const clickOrigins = new Set(['https://maxgym.sk', 'https://www.maxgym.sk']);
+  const clickPages = new Set(['/rezervacia/', '/en/rezervacia/', '/cennik/', '/en/cennik/']);
+  const clickEvents = new Map([
+    ['/v2/book/service/2/', 'mg_click_pro_75'],
+    ['/v2/book/service/4/', 'mg_click_pro_150'],
+    ['/v2/book/service/3/', 'mg_click_solo_75'],
+    ['/v2/book/service/5/', 'mg_click_solo_150'],
+    ['/v2/packages/5/', 'mg_click_solo_pack_3'],
+    ['/v2/packages/6/', 'mg_click_solo_pack_8'],
+    ['/v2/packages/7/', 'mg_click_solo_pack_12'],
+    ['/v2/packages/8/', 'mg_click_solo_pack_20'],
+    ['/v2/packages/9/', 'mg_click_pro_pack_3'],
+    ['/v2/packages/10/', 'mg_click_pro_pack_8'],
+    ['/v2/packages/11/', 'mg_click_pro_pack_12'],
+    ['/v2/packages/12/', 'mg_click_pro_pack_20'],
+    ['/v2/packages/', 'mg_click_packages_list']
+  ]);
+  const measureBookingClick = event => {
+    try {
+      if (!event.isTrusted || event.defaultPrevented ||
+          !(event.type === 'click' && event.button === 0 || event.type === 'auxclick' && event.button === 1)) return;
+      if (!clickOrigins.has(location.origin) || !clickPages.has(location.pathname)) return;
+      // A revoked, expired, corrupt or inaccessible decision must fail closed.
+      // Explicit access also fails closed if sessionStorage itself is unavailable.
+      if (!consent.analytics || !gaStarted || readBlocked() ||
+          sessionStorage.getItem(DENY_KEY) === '1' || readChoice()?.analytics !== true ||
+          typeof window.gtag !== 'function') return;
+      const a = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!a || a.hasAttribute('download')) return;
+      const target = new URL(a.href);
+      if (target.origin !== 'https://maxgymbratislava.simplybook.it' || target.username || target.password) return;
+      const name = clickEvents.get(target.pathname);
+      if (!name) return;
+      window.gtag('event', name, { send_to: GA, page_location: location.origin + location.pathname });
+    } catch (_) { /* Optional analytics must never obstruct booking. */ }
+  };
+  if (clickOrigins.has(location.origin) && clickPages.has(location.pathname)) {
+    document.addEventListener('click', measureBookingClick, { passive: true });
+    document.addEventListener('auxclick', measureBookingClick, { passive: true });
+  }
   // Recheck the stored decision before handing context to a restored widget.
   window.addEventListener('pageshow', event => { if (event.persisted && consent.analytics) sendContext(); });
   window.addEventListener('storage', event => {
