@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css?v=20261210-booking">
-  <link rel="stylesheet" media="(max-width: 820px)" href="/assets/css/booking-mobile.css?v=2">
+  <link rel="stylesheet" media="(max-width: 820px)" href="/assets/css/booking-mobile.css?v=3">
   <link rel="stylesheet" media="(max-width: 767px)" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&amp;display=swap">
   <script src="/assets/js/booking.js?v=20261227-desktop" defer></script>
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
@@ -106,6 +106,54 @@
     <p data-wide class="price-note" style="margin:0 0 8px"><strong>12 × 75 min · −15 %</strong> · SOLO 102 € · PRO 204 €</p>
     <p data-wide class="price-note" style="margin:0 0 8px"><strong>20 × 75 min · −20 %</strong> · SOLO 160 € · PRO 320 €</p>
     <p data-wide class="price-note" style="margin:0 0 12px">Od zvoleného dátumu začiatku balíčka máte na vytvorenie rezervácií 1 mesiac pri 3 alebo 8 vstupoch a 2 mesiace pri 12 alebo 20 vstupoch. Termíny tréningov si môžete vybrať až 6 mesiacov vopred. Ak chcete rezervovať hneď, ponechajte pri kúpe dnešný dátum.</p>
+    <section hidden class="mg-packs" aria-labelledby="mg-packs-title">
+      <h2 id="mg-packs-title">Trénujete pravidelne?</h2>
+      <p>Balíčky · 75 minút na vstup</p>
+      <div class="mg-pack-grid">
+        <article class="mg-pack-card">
+          <picture><source media="(max-width: 767px)" srcset="/assets/img/bratislava/maxgym-4804.jpg"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></picture>
+          <small>MAXGYM</small><h3>SOLO</h3>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/5/">
+            <span><strong><span class="mg-gym">SOLO · 75 min · </span>3 vstupy</strong><small>zľava −5 %</small></span>
+            <b>28,50 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/6/">
+            <span><strong><span class="mg-gym">SOLO · 75 min · </span>8 vstupov</strong><small>zľava −10 %</small></span>
+            <b>72 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/7/">
+            <span><strong><span class="mg-gym">SOLO · 75 min · </span>12 vstupov</strong><small>zľava −15 %</small></span>
+            <b>102 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/8/">
+            <span><strong><span class="mg-gym">SOLO · 75 min · </span>20 vstupov</strong><small>zľava −20 %</small></span>
+            <b>160 €</b>
+          </a>
+        </article>
+        <article class="mg-pack-card">
+          <picture><source media="(max-width: 767px)" srcset="/assets/img/bratislava/maxgym-4464.jpg"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></picture>
+          <small>MAXGYM</small><h3>PRO</h3>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/9/">
+            <span><strong><span class="mg-gym">PRO · 75 min · </span>3 vstupy</strong><small>zľava −5 %</small></span>
+            <b>57 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/10/">
+            <span><strong><span class="mg-gym">PRO · 75 min · </span>8 vstupov</strong><small>zľava −10 %</small></span>
+            <b>144 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/11/">
+            <span><strong><span class="mg-gym">PRO · 75 min · </span>12 vstupov</strong><small>zľava −15 %</small></span>
+            <b>204 €</b>
+          </a>
+          <a href="https://maxgymbratislava.simplybook.it/v2/packages/12/">
+            <span><strong><span class="mg-gym">PRO · 75 min · </span>20 vstupov</strong><small>zľava −20 %</small></span>
+            <b>320 €</b>
+          </a>
+        </article>
+      </div>
+      <p class="mg-pack-note">3 a 8 vstupov: 1 mesiac na rezervácie<br>12 a 20 vstupov: 2 mesiace na rezervácie<br>Termíny až 6 mesiacov vopred.</p>
+      <p class="mg-pack-note">Balíček platí len pre zvolené fitko. Lehota na vytvorenie rezervácií sa počíta od zvoleného dátumu začiatku balíčka. Ak chcete rezervovať hneď, ponechajte pri kúpe dnešný dátum.</p>
+    </section>
     <p class="mg-pack" style="margin:0 0 20px"><a class="btn" href="https://maxgymbratislava.simplybook.it/v2/packages/"><span data-wide>Vybrať balíček PRO alebo SOLO</span><span hidden class="mg-package">
         <strong>Trénujete pravidelne?</strong>
         <span>3, 8, 12 alebo 20 vstupov • 75 min</span>
@@ -125,13 +173,15 @@
         <p>4 až 7 osôb: +5 € za skupinu v SOLO aj PRO. Pre 8 a viac osôb v PRO je cena individuálna.</p>
         <a href="/cennik/">Cenník</a>
         <a href="/obchodne-podmienky/">Obchodné podmienky</a>
-        <h2>Balíčky na 75-minútové vstupy</h2>
-        <p>Balíček platí len pre zvolené fitko.</p>
-        <p><strong>3 × 75 min · −5 %</strong><br>SOLO 28,50 € · PRO 57 €</p>
-        <p><strong>8 × 75 min · −10 %</strong><br>SOLO 72 € · PRO 144 €</p>
-        <p><strong>12 × 75 min · −15 %</strong><br>SOLO 102 € · PRO 204 €</p>
-        <p><strong>20 × 75 min · −20 %</strong><br>SOLO 160 € · PRO 320 €</p>
-        <p>Od zvoleného dátumu začiatku balíčka máte na vytvorenie rezervácií 1 mesiac pri 3 alebo 8 vstupoch a 2 mesiace pri 12 alebo 20 vstupoch. Termíny tréningov si môžete vybrať až 6 mesiacov vopred. Ak chcete rezervovať hneď, ponechajte pri kúpe dnešný dátum.</p>
+        <div class="mg-pack-legacy">
+          <h2>Balíčky na 75-minútové vstupy</h2>
+          <p>Balíček platí len pre zvolené fitko.</p>
+          <p><strong>3 × 75 min · −5 %</strong><br>SOLO 28,50 € · PRO 57 €</p>
+          <p><strong>8 × 75 min · −10 %</strong><br>SOLO 72 € · PRO 144 €</p>
+          <p><strong>12 × 75 min · −15 %</strong><br>SOLO 102 € · PRO 204 €</p>
+          <p><strong>20 × 75 min · −20 %</strong><br>SOLO 160 € · PRO 320 €</p>
+          <p>Od zvoleného dátumu začiatku balíčka máte na vytvorenie rezervácií 1 mesiac pri 3 alebo 8 vstupoch a 2 mesiace pri 12 alebo 20 vstupoch. Termíny tréningov si môžete vybrať až 6 mesiacov vopred. Ak chcete rezervovať hneď, ponechajte pri kúpe dnešný dátum.</p>
+        </div>
       </div>
     </div>
     <div id="maxgym-booking" class="booking-widget" data-await-size data-title="Rezervačný systém MaxGym"></div>

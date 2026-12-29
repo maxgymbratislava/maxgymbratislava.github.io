@@ -65,6 +65,28 @@
 .mg-package strong { color: inherit; }
 .mg-package b { display: block; margin-top: 6px; font-size: .8125rem; }
 .mg-package b span { margin-left: 4px; }
+.mg-packs { display: block; container-type: inline-size; padding: 0; margin: 0 0 14px; overflow-wrap: anywhere; }
+.mg-packs + .mg-pack, .mg-packs ~ .mg-details .mg-pack-legacy { display: none; }
+.mg-packs h2 { font-size: 1.04rem; line-height: 1.3; margin: 0 0 3px; color: var(--ink); font-weight: 700; }
+.mg-packs p { font-size: .75rem; color: var(--muted); margin: 0; }
+.mg-pack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 11px; }
+.mg-pack-card { min-width: 0; background: white; border: var(--edge); border-radius: 11px; padding: 7px; }
+.mg-pack-card picture { display: block; }
+.mg-pack-card img { width: 100%; height: auto; aspect-ratio: 159 / 78; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.mg-pack-card > small { color: var(--muted); font-size: .625rem; display: block; margin-left: 4px; }
+.mg-pack-card h3 { margin: 0 0 8px 4px; line-height: 1.1; font-size: 1.48rem; font-weight: 700; color: var(--ink); }
+.mg-pack-card a {
+  display: flex; align-items: center; justify-content: space-between; gap: 3px;
+  min-height: 48px; margin: 6px 0; padding: 5px 6px; border: 1px solid #e4c4c6;
+  border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.mg-pack-card a:last-child { margin-bottom: 2px; }
+.mg-pack-card a:is(:hover, :focus-visible) { border-color: var(--action); background: #fff6f6; }
+.mg-pack-card a > span { display: flex; flex-direction: column; line-height: 1.2; font-size: .68rem; min-width: 0; }
+.mg-pack-card strong { font-weight: 600; }
+.mg-pack-card a small { font-size: .62rem; color: var(--action); font-weight: 700; margin-top: 3px; }
+.mg-pack-card b { font-size: .78rem; color: var(--action); white-space: nowrap; line-height: 1.1; }
+.mg-packs .mg-pack-note { margin-top: 9px; line-height: 1.48; }
 .mg-how { color: var(--muted); }
 .mg-how strong { font-size: .875rem; }
 .mg-info:hover, .mg-how:hover { border-color: var(--action); background: white; }
@@ -81,6 +103,11 @@
   .booking-choices li a { padding-inline: 6px; }
   .mg-card { margin-inline: 0; }
   .mg-card > :not(picture) { padding-inline: 2px; }
+  .mg-pack-grid { gap: 8px; }
+  .mg-pack-card { padding: 5px; }
+  .mg-pack-card a { padding: 4px; }
+  .mg-pack-card b { font-size: .7rem; }
+  .mg-pack-card a > span { font-size: .65rem; }
 }
 @media (max-height: 670px) {
   .mg-book { padding-top: 8px; }
@@ -90,6 +117,7 @@
   .booking-choices .mg-card h2 { margin: 4px 0; }
 }
 @container (max-width: 18rem) {
+  .mg-pack-grid { grid-template-columns: minmax(0, 1fr); }
   .booking-choices ul { grid-template-columns: minmax(0, 1fr); }
   .mg-pro, .mg-solo { grid-column: 1; }
   .booking-choices .mg-pro.mg-first { grid-row: 3; margin-top: 14px; }
