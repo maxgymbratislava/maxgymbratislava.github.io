@@ -30,13 +30,17 @@
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
   <style>
-    .price-row.single-entry { align-items:center; gap:12px; flex-wrap:wrap; max-width:calc(100vw - 82px); }
+    .price-row.single-entry, .price-row.package-entry { align-items:center; gap:12px; flex-wrap:wrap; max-width:calc(100vw - 82px); }
     .single-entry .name { flex:1 1 6.75rem; overflow-wrap:anywhere; }
-    .single-entry .book-entry { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:7.75rem; min-height:44px; margin-left:auto; padding:7px 8px; background:var(--red); border-radius:4px; color:#fff; font-weight:700; line-height:1.3; text-decoration:none; white-space:normal; }
-    .single-entry .book-entry small { font-size:.8125rem; }
-    .single-entry .book-entry:hover, .single-entry .book-entry:focus-visible { background:var(--red-dark); }
-    .single-entry .book-entry:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-    @media (max-width:359px) { .price-row.single-entry { gap:8px; } .single-entry .book-entry { min-width:6.875rem; } }
+    .single-entry .book-entry, .package-entry .book-entry { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:7.75rem; min-height:44px; margin-left:auto; padding:7px 8px; background:var(--red); border-radius:4px; color:#fff; font-weight:700; line-height:1.3; text-decoration:none; white-space:normal; }
+    .single-entry .book-entry small, .package-entry .book-entry small { font-size:.8125rem; }
+    .single-entry .book-entry:hover, .single-entry .book-entry:focus-visible,
+    .package-entry:hover .book-entry, .package-entry:focus-visible .book-entry { background:var(--red-dark); }
+    .single-entry .book-entry:focus-visible, .package-entry:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+    .package-entry .name { flex:1 1 6rem; overflow-wrap:anywhere; }
+    .package-entry .discount { white-space:nowrap; }
+    .package-entry .book-entry { flex:none; max-width:100%; text-align:center; }
+    @media (max-width:359px) { .price-row.single-entry, .price-row.package-entry { gap:8px; } .single-entry .book-entry, .package-entry .book-entry { min-width:6.875rem; } }
   </style>
 </head>
 <body>
@@ -69,21 +73,21 @@
 
       <div class="price-subgroup">
         <h3 style="color:#ff737b">Packages</h3>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/9/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/9/" style="text-decoration:none">
           <span class="name"><strong><u>3 sessions</u> <span class="discount" style="color:#ff737b">−5%</span></strong><span class="price-detail">PRO · 75 min each</span></span>
-          <span class="price">€57 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€57<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/10/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/10/" style="text-decoration:none">
           <span class="name"><strong><u>8 sessions</u> <span class="discount" style="color:#ff737b">−10%</span></strong><span class="price-detail">PRO · 75 min each</span></span>
-          <span class="price">€144 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€144<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/11/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/11/" style="text-decoration:none">
           <span class="name"><strong><u>12 sessions</u> <span class="discount" style="color:#ff737b">−15%</span></strong><span class="price-detail">PRO · 75 min each</span></span>
-          <span class="price">€204 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€204<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/12/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/12/" style="text-decoration:none">
           <span class="name"><strong><u>20 sessions</u> <span class="discount" style="color:#ff737b">−20%</span></strong><span class="price-detail">PRO · 75 min each</span></span>
-          <span class="price">€320 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€320<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
         <p><a class="btn" href="https://maxgymbratislava.simplybook.it/v2/packages/">View all packages</a></p>
       </div>
@@ -106,21 +110,21 @@
 
       <div class="price-subgroup">
         <h3 style="color:#ff737b">Packages</h3>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/5/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/5/" style="text-decoration:none">
           <span class="name"><strong><u>3 sessions</u> <span class="discount" style="color:#ff737b">−5%</span></strong><span class="price-detail">SOLO · 75 min each</span></span>
-          <span class="price">€28.50 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€28.50<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/6/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/6/" style="text-decoration:none">
           <span class="name"><strong><u>8 sessions</u> <span class="discount" style="color:#ff737b">−10%</span></strong><span class="price-detail">SOLO · 75 min each</span></span>
-          <span class="price">€72 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€72<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/7/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/7/" style="text-decoration:none">
           <span class="name"><strong><u>12 sessions</u> <span class="discount" style="color:#ff737b">−15%</span></strong><span class="price-detail">SOLO · 75 min each</span></span>
-          <span class="price">€102 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€102<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
-        <a class="price-row" href="https://maxgymbratislava.simplybook.it/v2/packages/8/" style="text-decoration:none">
+        <a class="price-row package-entry" href="https://maxgymbratislava.simplybook.it/v2/packages/8/" style="text-decoration:none">
           <span class="name"><strong><u>20 sessions</u> <span class="discount" style="color:#ff737b">−20%</span></strong><span class="price-detail">SOLO · 75 min each</span></span>
-          <span class="price">€160 <span aria-hidden="true">→</span></span>
+          <span class="price book-entry">€160<small>Buy package <span aria-hidden="true">→</span></small></span>
         </a>
         <p><a class="btn" href="https://maxgymbratislava.simplybook.it/v2/packages/">View all packages</a></p>
       </div>
