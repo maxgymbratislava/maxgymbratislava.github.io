@@ -29,6 +29,15 @@
   <link rel="stylesheet" href="/assets/css/style.css?v=20261102-logo">
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
+  <style>
+    .price-row.single-entry { align-items:center; gap:12px; flex-wrap:wrap; max-width:calc(100vw - 82px); }
+    .single-entry .name { flex:1 1 6.75rem; overflow-wrap:anywhere; }
+    .single-entry .book-entry { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:7.75rem; min-height:44px; margin-left:auto; padding:7px 8px; background:var(--red); border-radius:4px; color:#fff; font-weight:700; line-height:1.3; text-decoration:none; white-space:normal; }
+    .single-entry .book-entry small { font-size:.8125rem; }
+    .single-entry .book-entry:hover, .single-entry .book-entry:focus-visible { background:var(--red-dark); }
+    .single-entry .book-entry:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+    @media (max-width:359px) { .price-row.single-entry { gap:8px; } .single-entry .book-entry { min-width:6.875rem; } }
+  </style>
 </head>
 <body>
 <header>
@@ -54,8 +63,8 @@
 
       <div class="price-subgroup">
         <h3>Single entries</h3>
-        <div class="price-row"><span class="name"><strong>Single entry</strong><span class="price-detail">75 minutes</span></span><span class="price">€20</span></div>
-        <div class="price-row"><span class="name"><strong>Single entry</strong><span class="price-detail">150 minutes</span></span><span class="price">€35</span></div>
+        <div class="price-row single-entry"><span class="name"><strong>Single entry</strong><span class="price-detail">75 minutes</span></span><a class="price book-entry" href="https://maxgymbratislava.simplybook.it/v2/book/service/2/" aria-label="€20 – Book now: PRO, 75 minutes">€20<small>Book now <span aria-hidden="true">→</span></small></a></div>
+        <div class="price-row single-entry"><span class="name"><strong>Single entry</strong><span class="price-detail">150 minutes</span></span><a class="price book-entry" href="https://maxgymbratislava.simplybook.it/v2/book/service/4/" aria-label="€35 – Book now: PRO, 150 minutes">€35<small>Book now <span aria-hidden="true">→</span></small></a></div>
       </div>
 
       <div class="price-subgroup">
@@ -91,8 +100,8 @@
 
       <div class="price-subgroup">
         <h3>Single entries</h3>
-        <div class="price-row"><span class="name"><strong>Single entry</strong><span class="price-detail">75 minutes</span></span><span class="price">€10</span></div>
-        <div class="price-row"><span class="name"><strong>Single entry</strong><span class="price-detail">150 minutes</span></span><span class="price">€17</span></div>
+        <div class="price-row single-entry"><span class="name"><strong>Single entry</strong><span class="price-detail">75 minutes</span></span><a class="price book-entry" href="https://maxgymbratislava.simplybook.it/v2/book/service/3/" aria-label="€10 – Book now: SOLO, 75 minutes">€10<small>Book now <span aria-hidden="true">→</span></small></a></div>
+        <div class="price-row single-entry"><span class="name"><strong>Single entry</strong><span class="price-detail">150 minutes</span></span><a class="price book-entry" href="https://maxgymbratislava.simplybook.it/v2/book/service/5/" aria-label="€17 – Book now: SOLO, 150 minutes">€17<small>Book now <span aria-hidden="true">→</span></small></a></div>
       </div>
 
       <div class="price-subgroup">
