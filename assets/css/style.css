@@ -7,6 +7,7 @@
   --bg: #0A0908;
   --text: #E7DBDB;
   --red: #B4000C;
+  --text-accent: #FF4539;
   --red-dark: #850009;
   --muted: #9c9494;
   --card: #151312;
@@ -64,6 +65,7 @@ header {
 }
 .nav a { text-decoration: none; font-size: 14px; letter-spacing: 0.08em; }
 .nav a:hover, .nav a.active { color: var(--red); }
+.nav ul a:hover, .nav ul a.active { color: var(--text-accent); }
 .nav .lang { color: var(--muted); font-size: 13px; }
 .nav-toggle { display: none; min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--text); font-size: 26px; cursor: pointer; }
 
@@ -89,7 +91,7 @@ header {
 section { padding: 70px 0; }
 section.alt { background: var(--card); }
 .section-title { font-size: 1.9rem; margin-bottom: 34px; letter-spacing: 0.06em; text-transform: uppercase; }
-.section-title span { color: var(--red); }
+.section-title span { color: var(--text-accent); }
 
 /* ── Kroky (rezervace → odchod) ── */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
@@ -103,7 +105,7 @@ section.alt { background: var(--card); }
 .gyms { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
 .gym-card { background: var(--card); border-radius: 6px; padding: 26px 28px; border: 1px solid #262220; }
 .gym-card h3 { font-size: 1.35rem; margin-bottom: 14px; }
-.gym-card h3 span { color: var(--red); }
+.gym-card h3 span { color: var(--text-accent); }
 .gym-card .fact { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid #262220; font-size: 0.92rem; }
 .gym-card .fact .k { color: var(--muted); }
 .gym-card .btns { display: flex; gap: 10px; margin-top: 18px; }
@@ -120,9 +122,9 @@ section.alt { background: var(--card); }
 .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .price-group { background: var(--card); border: 1px solid #262220; border-radius: 6px; padding: 26px 28px; }
 .price-group > h2 { font-size: 1.45rem; margin-bottom: 26px; }
-.price-group > h2 span { color: var(--red); }
+.price-group > h2 span { color: var(--text-accent); }
 .price-subgroup + .price-subgroup { margin-top: 30px; }
-.price-subgroup h3 { color: var(--red); margin-bottom: 8px; letter-spacing: 0.06em; font-size: 0.95rem; text-transform: uppercase; }
+.price-subgroup h3 { color: var(--text-accent); margin-bottom: 8px; letter-spacing: 0.06em; font-size: 0.95rem; text-transform: uppercase; }
 .price-row {
   display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
   padding: 14px 0; border-bottom: 1px solid #262220;
@@ -130,7 +132,7 @@ section.alt { background: var(--card); }
 .price-row .name { max-width: 72%; display: flex; flex-direction: column; }
 .price-row .name strong { font-weight: 500; }
 .price-detail { color: var(--muted); font-size: 0.84rem; line-height: 1.45; margin-top: 3px; }
-.discount { color: var(--red); white-space: nowrap; }
+.discount { color: var(--text-accent); white-space: nowrap; }
 .price-row .price { font-weight: 500; font-size: 1.25rem; white-space: nowrap; text-align: right; }
 .price-row .price.text { max-width: 42%; font-size: 1rem; white-space: normal; line-height: 1.35; }
 .price-note { color: var(--muted); font-size: 0.9rem; margin-top: 26px; }
@@ -142,14 +144,14 @@ section.alt { background: var(--card); }
 .equip h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
 .equip p { font-size: 0.9rem; color: var(--muted); }
 .equip .benefit { margin-top: 10px; font-size: 0.86rem; color: var(--text); }
-.equip .benefit strong { color: var(--red); font-weight: 500; }
+.equip .benefit strong { color: var(--text-accent); font-weight: 500; }
 .equipment-page { max-width: 1080px; }
 .equipment-page .equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .equipment-intro { max-width: 760px; margin: -18px 0 46px; color: var(--muted); }
 .equipment-gym { padding: 0; }
 .equipment-gym + .equipment-gym { margin-top: 68px; padding-top: 68px; border-top: 1px solid #2d2826; }
 .equipment-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.equipment-heading h2 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: .9; color: var(--red); }
+.equipment-heading h2 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: .9; color: var(--text-accent); }
 .equipment-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
 .equipment-kicker { display: block; margin-bottom: 8px; color: var(--text); font-size: .78rem; font-weight: 500; letter-spacing: .18em; }
 .equipment-list { margin: 0; padding: 0; list-style: none; }
@@ -176,7 +178,7 @@ body.lightbox-open { overflow: hidden; }
 
 /* ── Užitečné info ── */
 .info-block { margin-bottom: 46px; }
-.info-block h2 { color: var(--red); letter-spacing: 0.08em; font-size: 1.3rem; margin-bottom: 14px; }
+.info-block h2 { color: var(--text-accent); letter-spacing: 0.08em; font-size: 1.3rem; margin-bottom: 14px; }
 .info-block h3 { font-size: 1.05rem; margin: 22px 0 6px; }
 .info-block p { color: var(--text); font-size: 0.95rem; margin-bottom: 10px; }
 .info-block .tip { color: var(--muted); font-size: 0.9rem; }
@@ -193,7 +195,7 @@ body.lightbox-open { overflow: hidden; }
 
 /* ── Právní stránky ── */
 .legal h1 { font-size: 1.7rem; margin-bottom: 30px; }
-.legal h2 { font-size: 1.15rem; margin: 30px 0 10px; color: var(--red); }
+.legal h2 { font-size: 1.15rem; margin: 30px 0 10px; color: var(--text-accent); }
 .legal p, .legal li { font-size: 0.93rem; color: var(--text); margin-bottom: 10px; }
 .legal ul { padding-left: 22px; }
 
@@ -201,7 +203,7 @@ body.lightbox-open { overflow: hidden; }
 footer { background: var(--card); padding: 50px 0 30px; margin-top: 40px; }
 .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; }
 footer a { text-decoration: none; font-size: 0.88rem; }
-footer a:hover { color: var(--red); }
+footer a:hover { color: var(--text-accent); }
 footer .legal-links a { display: block; margin-bottom: 6px; letter-spacing: 0.04em; }
 footer .copy { margin-top: 34px; color: var(--muted); font-size: 0.82rem; text-align: center; }
 footer .contact p { font-size: 0.92rem; }
