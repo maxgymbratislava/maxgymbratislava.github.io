@@ -473,7 +473,15 @@
     panel.hidden = false; choices.hidden = false; save.hidden = false; settings.hidden = true;
     analytics.focus();
   });
-  document.body.append(panel, reopen);
+  // Match visual and keyboard order. The gallery viewer depends on the fixed panel.
+  const slot = !document.getElementById('gallery-viewer') &&
+    (document.querySelector('.mg-book .booking-choices, body > .hero') || document.querySelector('body > header'));
+  if (slot) {
+    panel.classList.add('mg-consent-inline');
+    slot.after(panel, reopen);
+  } else {
+    document.body.append(panel, reopen);
+  }
   if (adsEnabled) {
     const syncWithdrawal = () => {
       const choice = readBlocked() ? null : readChoice();
