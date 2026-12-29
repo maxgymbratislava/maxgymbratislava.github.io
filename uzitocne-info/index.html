@@ -29,6 +29,17 @@
   <link rel="stylesheet" href="/assets/css/style.css?v=20261229-text-c">
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
+  <style>
+      .mg-arrival-map { display:block; text-align:center; width:100%; margin:12px 0 16px; padding:12px 9px; overflow-wrap:anywhere; }
+      .mg-entrances { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:18px 0; overflow-wrap:anywhere; }
+      .mg-entrances > div { border:1px solid #423736; border-radius:6px; padding:10px 12px; background:var(--card); line-height:1.45; font-size:.81rem; }
+      .mg-entrances strong { display:block; color:var(--text-accent); font-size:1rem; margin-bottom:5px; }
+      .mg-entrances small { display:block; color:var(--text); font-size:.75rem; }
+      .mg-info-book { background:#151312; border-radius:6px; border:1px solid #393332; padding:18px 16px; margin-top:25px; overflow-wrap:anywhere; }
+      .mg-info-book h3 { font-size:1.12rem; margin:0 0 7px; }
+      .mg-info-book p { color:var(--muted); line-height:1.45; font-size:.87rem; }
+      .mg-info-book .btn { width:100%; text-align:center; margin-top:12px; padding:12px 10px; }
+  </style>
 </head>
 <body>
 
@@ -69,6 +80,11 @@
     <div class="info-block">
       <h2>PRÍCHOD — ako sa k nám dostať</h2>
       <p>Nájdeš nás na adrese <strong>Klincová 37B, 821 08 Bratislava-Ružinov</strong>.</p>
+      <a class="btn mg-arrival-map" href="https://www.google.com/maps/place/MAXGYM/@48.1547945,17.1431132,17z/data=!4m8!3m7!1s0x476c893254d06207:0x23aaa5c158f34381!8m2!3d48.1547945!4d17.1431132!9m1!16s%2Fg%2F11_1zflr1w" rel="noreferrer">Navigovať v Google Mapách →</a>
+      <div class="mg-entrances">
+        <div><strong>PRO</strong><small>Vchod sprava<br>Priamo z ulice</small></div>
+        <div><strong>SOLO</strong><small>Vchod zľava<br>Cez chodbu a dvoje dvere</small></div>
+      </div>
       <p>Ak potrebuješ poradiť s dopravou, parkovaním alebo nájsť správny vstup, zavolaj na <a href="tel:+421948681068">+421 948 681 068</a>.</p>
       <h3>Prístup na kód</h3>
       <p><strong>Vstupný kód:</strong> Na otvorenie použi unikátny 6-miestny vstupný kód, ktorý ti príde samostatným e-mailom po potvrdení rezervácie. Kód zadáš na klávesnici pri dverách.</p>
@@ -94,6 +110,11 @@
 
     <h2 style="margin-top:50px">Tešíme sa na tvoju návštevu!</h2>
     <p style="color:var(--muted)">— tvoj MaxGym</p>
+    <div class="mg-info-book">
+      <h3>Pripravený na tréning?</h3>
+      <p>Vyber si svoje fitko a voľný termín.</p>
+      <a class="btn" href="/rezervacia/">Rezervovať tréning →</a>
+    </div>
   </div>
 </section>
 

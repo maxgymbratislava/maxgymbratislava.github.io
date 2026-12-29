@@ -29,6 +29,17 @@
   <link rel="stylesheet" href="/assets/css/style.css?v=20261229-text-c">
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
+  <style>
+      .mg-arrival-map { display:block; text-align:center; width:100%; margin:12px 0 16px; padding:12px 9px; overflow-wrap:anywhere; }
+      .mg-entrances { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:18px 0; overflow-wrap:anywhere; }
+      .mg-entrances > div { border:1px solid #423736; border-radius:6px; padding:10px 12px; background:var(--card); line-height:1.45; font-size:.81rem; }
+      .mg-entrances strong { display:block; color:var(--text-accent); font-size:1rem; margin-bottom:5px; }
+      .mg-entrances small { display:block; color:var(--text); font-size:.75rem; }
+      .mg-info-book { background:#151312; border-radius:6px; border:1px solid #393332; padding:18px 16px; margin-top:25px; overflow-wrap:anywhere; }
+      .mg-info-book h3 { font-size:1.12rem; margin:0 0 7px; }
+      .mg-info-book p { color:var(--muted); line-height:1.45; font-size:.87rem; }
+      .mg-info-book .btn { width:100%; text-align:center; margin-top:12px; padding:12px 10px; }
+  </style>
 </head>
 <body>
 <header>
@@ -55,6 +66,11 @@
     <p class="tip">If your access code has not arrived after confirmation, check your spam folder. If it is not there either, email us at maxgym@maxgym.sk.</p></div>
   <div class="info-block"><h2>ARRIVAL</h2>
     <p>Find us at <strong>Klincová 37B, 821 08 Bratislava-Ružinov</strong>.</p>
+    <a class="btn mg-arrival-map" href="https://www.google.com/maps/place/MAXGYM/@48.1547945,17.1431132,17z/data=!4m8!3m7!1s0x476c893254d06207:0x23aaa5c158f34381!8m2!3d48.1547945!4d17.1431132!9m1!16s%2Fg%2F11_1zflr1w" rel="noreferrer">Open in Google Maps →</a>
+    <div class="mg-entrances">
+      <div><strong>PRO</strong><small>Entrance on the right<br>Directly from the street</small></div>
+      <div><strong>SOLO</strong><small>Entrance on the left<br>Through the hallway and two doors</small></div>
+    </div>
     <p>If you need help with transport, parking or finding the correct entrance, call <a href="tel:+421948681068">+421 948 681 068</a>.</p>
     <p><strong>Entry code:</strong> Use your unique 6-digit entry code, sent by a separate email after your reservation is confirmed. Enter it on the keypad by the door. The code is generated individually for each reservation; do not share it with anyone outside your booking.</p>
     <p><strong>MaxGym Pro:</strong> entrance directly from the street — enter your code on the keypad by the door.</p>
@@ -67,6 +83,11 @@
     <p><strong>Check that the gym is properly locked!</strong></p></div>
   <h2 style="margin-top:50px">We look forward to your visit!</h2>
   <p style="color:var(--muted)">— your MaxGym</p>
+  <div class="mg-info-book">
+    <h3>Ready to train?</h3>
+    <p>Choose your gym and an available time.</p>
+    <a class="btn" href="/en/rezervacia/">Book a session →</a>
+  </div>
 </div></section>
 <footer id="kontakt">
   <div class="container">

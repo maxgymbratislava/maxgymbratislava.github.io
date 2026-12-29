@@ -42,6 +42,11 @@
     .package-entry .book-entry { flex:none; max-width:100%; text-align:center; }
     @media (max-width:359px) { .price-row.single-entry, .price-row.package-entry { gap:8px; } .single-entry .book-entry, .package-entry .book-entry { min-width:6.875rem; } }
   </style>
+  <style>
+      .mg-group-price { display:block; padding:15px 16px; margin:0 0 20px; background:#151312; border:1px solid #393332; border-left:3px solid var(--red); border-radius:5px; color:var(--text); line-height:1.45; font-size:.9rem; }
+      .mg-group-price strong { display:block; color:white; font-size:1.02rem; line-height:1.35; margin-bottom:5px; }
+      .mg-group-price small { display:block; color:var(--muted); font-size:.79rem; margin-top:3px; }
+  </style>
 </head>
 <body>
 
@@ -65,6 +70,7 @@
   <div class="container">
     <h1 class="section-title">CENNÍK</h1>
 
+    <aside class="mg-group-price"><strong>Jedna cena za celé fitko.</strong>Pre 1 až 3 osoby bez doplatku.<small>4 až 7 osôb: +5 € za skupinu.</small></aside>
     <div class="pricing-grid">
       <article class="price-group" aria-labelledby="price-pro">
         <h2 id="price-pro">MaxGym <span>PRO</span></h2>
