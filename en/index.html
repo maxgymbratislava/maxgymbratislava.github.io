@@ -64,6 +64,13 @@
   </script>
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
+  <style>
+    .gym-card .gym-intro { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:12px; }
+    .gym-card .gym-intro img { width:104px; height:90px; object-fit:cover; border-radius:5px; }
+    .gym-card .gym-intro > div { flex:1 1 6.25rem; overflow-wrap:anywhere; }
+    .gym-card .gym-intro h3 { margin:0 0 4px; }
+    .gym-card .gym-intro p { font-size:.81rem; line-height:1.45; color:#fff; }
+  </style>
 </head>
 <body>
 
@@ -104,18 +111,30 @@
     <h2 class="section-title">Choose your <span>gym</span></h2>
     <div class="gyms">
       <div class="gym-card">
-        <h3>MaxGym <span>Pro</span></h3>
+        <div class="gym-intro">
+          <img src="/assets/img/bratislava/maxgym-4464-thumb.jpg" width="104" height="90" loading="lazy" decoding="async" alt="">
+          <div>
+            <h3>MaxGym <span>Pro</span></h3>
+            <p><strong>Larger space</strong></p>
+          </div>
+        </div>
         <div class="fact"><span class="k">Entrance</span><span>right-side entrance</span></div>
-        <div class="fact"><span class="k">Price</span><span>€20</span></div>
+        <div class="fact"><span class="k">75 min</span><span>€20</span></div>
         <div class="btns">
           <a class="btn ghost" href="/en/vybavenie/#pro">MORE INFO</a>
           <a class="btn" href="/en/rezervacia/">BOOK</a>
         </div>
       </div>
       <div class="gym-card">
-        <h3>MaxGym <span>Solo</span></h3>
+        <div class="gym-intro">
+          <img src="/assets/img/bratislava/maxgym-4804-thumb.jpg" width="104" height="90" loading="lazy" decoding="async" alt="">
+          <div>
+            <h3>MaxGym <span>Solo</span></h3>
+            <p><strong>Compact gym</strong></p>
+          </div>
+        </div>
         <div class="fact"><span class="k">Entrance</span><span>left-side entrance</span></div>
-        <div class="fact"><span class="k">Price</span><span>€10</span></div>
+        <div class="fact"><span class="k">75 min</span><span>€10</span></div>
         <div class="btns">
           <a class="btn ghost" href="/en/vybavenie/#solo">MORE INFO</a>
           <a class="btn" href="/en/rezervacia/">BOOK</a>
