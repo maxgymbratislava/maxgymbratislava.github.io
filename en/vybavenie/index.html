@@ -29,6 +29,22 @@
   <link rel="stylesheet" href="/assets/css/style.css?v=20261102-logo">
   <link rel="stylesheet" href="/assets/css/privacy.css?v=20261104">
   <script src="/assets/js/privacy.js?v=20261225-6a2461f6" defer></script>
+  <style>
+    .equipment-page { overflow-wrap:anywhere; }
+    .equipment-page .section-title { font-size:min(1.9rem,12vw); }
+    .equipment-page .equipment-intro { margin-bottom:22px; }
+    .equipment-jump { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:34px; }
+    .equipment-jump a, .equipment-book { display:flex; align-items:center; justify-content:center; text-align:center; color:#fff; font-weight:700; line-height:1.35; text-decoration:none; }
+    .equipment-jump a { flex-direction:column; min-height:64px; padding:8px 4px; background:var(--card); border:1px solid var(--red); border-radius:4px; }
+    .equipment-jump small { font-size:.8125rem; font-weight:400; margin-top:2px; color:var(--text); }
+    .equipment-jump a:hover { background:#271719; }
+    .equipment-book { min-height:52px; padding:12px; font-size:.875rem; letter-spacing:normal; gap:.3em; }
+    .equipment-jump a:focus-visible, .equipment-book:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+    .equipment-gym { scroll-margin-top:max(88px,5rem); }
+    .equipment-page .equip { min-width:0; }
+    .equipment-page .equipment-list li { flex-wrap:wrap; row-gap:2px; }
+    .equipment-page .equipment-list strong { margin-left:auto; }
+  </style>
 </head>
 <body>
 <header>
@@ -50,6 +66,11 @@
   <div class="container equipment-page">
     <h1 class="section-title">EQUIPMENT</h1>
     <p class="equipment-intro">Explore the complete list of machines, free weights and accessories in both private MAXGYM fitness centres.</p>
+
+    <nav class="equipment-jump" aria-label="Equipment by gym">
+      <a href="#pro"><strong>MaxGym PRO</strong><small>Equipment <span aria-hidden="true">↓</span></small></a>
+      <a href="#solo"><strong>MaxGym SOLO</strong><small>Equipment <span aria-hidden="true">↓</span></small></a>
+    </nav>
 
     <section id="pro" class="equipment-gym" aria-labelledby="pro-heading">
       <div class="equipment-heading">
@@ -110,6 +131,7 @@
           </ul>
         </article>
       </div>
+      <a class="btn equipment-book" href="/en/rezervacia/">Book PRO <span aria-hidden="true">→</span></a>
     </section>
 
     <section id="solo" class="equipment-gym" aria-labelledby="solo-heading">
@@ -145,6 +167,7 @@
           </ul>
         </article>
       </div>
+      <a class="btn equipment-book" href="/en/rezervacia/">Book SOLO <span aria-hidden="true">→</span></a>
     </section>
   </div>
 </section>
